@@ -277,7 +277,7 @@ function download(name, text, type) {
 const csv = rows => rows.map(r => r.map(c => { c = c == null ? "" : String(c); if (/^[=+\-@]/.test(c)) c = "'" + c; return /[",\n;]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(",")).join("\n");
 const sjPill = s => `<span class="pill p-${s.toLowerCase()}">${esc(SJ[s] || "KHTN")}</span>`;
 const modeLabel = m => MODES[m] ? MODES[m].label : m;
-const typeLabel = t => t === "pre" ? "Bài Pre (trước học bù)" : "Bài Post (sau học bù)";
+const typeLabel = t => t === "pre" ? "Bài kiểm tra đầu (trước học bù)" : "Bài kiểm tra lại (sau học bù)";
 const app = $("#app");
 function page(html, title) { if (window.MathJax && MathJax.typesetClear) { try { MathJax.typesetClear([app]); } catch (e) { } } app.innerHTML = html; document.title = (title ? title + " · " : "") + "Mầm Khoa Học"; window.scrollTo(0, 0); typeset(app); }
 
@@ -330,14 +330,14 @@ function aggregate(rows) {
 function statsHTML(st, source) {
   const k = (v, l, c) => `<div class="kpi ${c || ""}"><div class="v">${v}</div><div class="l">${l}</div></div>`;
   const bars = ["PHY", "CHE", "BIO"].map(s => { const b = st.bySubject[s]; if (!b || !b.n) return "";
-    return `<div class="bar"><span>${SJ[s]} · Pre</span><span class="tr"><i style="width:${b.pre * 10}%;background:${SJC[s]};opacity:.45"></i></span><span class="n">${num(b.pre, 1)}</span></div>
-      <div class="bar"><span>${SJ[s]} · Post</span><span class="tr"><i style="width:${b.post * 10}%;background:${SJC[s]}"></i></span><span class="n">${num(b.post, 1)}</span></div>`; }).join("");
+    return `<div class="bar"><span>${SJ[s]} · Lần đầu</span><span class="tr"><i style="width:${b.pre * 10}%;background:${SJC[s]};opacity:.45"></i></span><span class="n">${num(b.pre, 1)}</span></div>
+      <div class="bar"><span>${SJ[s]} · Sau học bù</span><span class="tr"><i style="width:${b.post * 10}%;background:${SJC[s]}"></i></span><span class="n">${num(b.post, 1)}</span></div>`; }).join("");
   return `<div class="grid g3">
-    ${k(st.attempts.toLocaleString("vi-VN"), "Lượt làm bài")}${k(st.students.toLocaleString("vi-VN"), "Học sinh tham gia")}${k(st.pairs.toLocaleString("vi-VN"), "Chu trình Pre → Post hoàn thành")}
+    ${k(st.attempts.toLocaleString("vi-VN"), "Lượt làm bài")}${k(st.students.toLocaleString("vi-VN"), "Học sinh tham gia")}${k(st.pairs.toLocaleString("vi-VN"), "Học sinh hoàn thành đủ 4 bước")}
     ${k(num(st.preAvg, 1) + " → " + num(st.postAvg, 1), "Điểm TB trước → sau học bù", st.postAvg > st.preAvg ? "up" : "")}
     ${k(pct(st.improved), "Học sinh tiến bộ sau học bù", "up")}${k(pct(st.honest), "Bài làm trung thực (không bị đình chỉ)")}</div>
     ${bars ? `<div class="card" style="margin-top:14px"><h3 style="margin-top:0">Điểm trung bình theo phân môn (thang 10)</h3><div class="bars">${bars}</div></div>` : ""}
-    <p class="note">${esc(source)} Điểm trước/sau chỉ tính các chu trình có cả bài Pre và bài Post hợp lệ. Trang công khai chỉ hiện số liệu tổng hợp, không hiện tên học sinh.</p>`;
+    <p class="note">${esc(source)} Điểm trước/sau chỉ tính học sinh đã làm đủ cả bài kiểm tra đầu và bài kiểm tra lại hợp lệ. Trang công khai chỉ hiện số liệu tổng hợp, không hiện tên học sinh.</p>`;
 }
 async function loadPublicStats(el) {
   const local = err => { el.innerHTML = statsHTML(aggregate(S.get("hist", []).map(toRow)), API ? `⚠ KHÔNG KẾT NỐI ĐƯỢC MÁY CHỦ: đang hiện số liệu trên máy này. Chi tiết lỗi: ${err || "không rõ"}. Trang đang mở từ: ${location.protocol}//${location.host || "(file trên máy)"}.` : "Chưa kết nối máy chủ: đang hiện số liệu trên máy này."); };
@@ -465,7 +465,7 @@ function updateBar() {
   const m = Math.floor(left / 60000), s = Math.floor(left % 60000 / 1000);
   const bar = $("#exambar");
   if (!bar.firstChild) bar.innerHTML = `<div class="in"><span><b id="eb-ms"></b></span><span>Mã đề <b id="eb-set"></b></span><span class="watch">● Giám sát tập trung: Bật</span><span class="leave" id="eb-lv"></span><span class="timer" id="eb-t" role="timer" aria-live="off"></span></div>`;
-  $("#eb-ms").textContent = `${MS[ex.ms].short} · ${modeLabel(ex.mode)} · ${ex.type === "pre" ? "Pre" : "Post"}`;
+  $("#eb-ms").textContent = `${MS[ex.ms].short} · ${modeLabel(ex.mode)} · ${ex.type === "pre" ? "Bài kiểm tra đầu" : "Bài kiểm tra lại"}`;
   $("#eb-set").textContent = "#0" + ex.set;
   const lv = $("#eb-lv"); lv.textContent = `Rời màn hình: ${ex.strikes}/3`; lv.className = "leave" + (ex.strikes === 1 ? " w" : ex.strikes >= 2 ? " x" : "");
   const t = $("#eb-t"); t.textContent = `${pad(m)}:${pad(s)}`; t.classList.toggle("low", left < 5 * 60000);
@@ -541,14 +541,14 @@ function viewHome() {
   const u = user(), f = S.get("flow", null), ex = S.get("exam", null);
   let banner = "";
   if (ex) banner = `<div class="card" style="border-color:var(--gap);background:var(--gap-l);margin-bottom:16px"><b>Em có bài làm chưa nộp</b> (${esc(MS[ex.ms].short)} · ${esc(modeLabel(ex.mode))}). Vào lại sẽ tính thêm 1 lần rời màn hình. <a class="btn" href="#lam-bai" id="resume" style="margin-left:8px">Vào làm tiếp</a></div>`;
-  else if (f && f.preId && !f.postId) { const a = attempt(f.preId); if (a) banner = `<div class="card" style="border-color:var(--pri);background:var(--pri-l);margin-bottom:16px"><b>Chu trình đang dở:</b> đã làm bài Pre ${esc(MS[a.ms].short)} · ${esc(modeLabel(a.mode))} (${num(a.score)} điểm). Bước tiếp theo: học bù rồi làm bài Post. <a class="btn pri" href="#hoc-bu" style="margin-left:8px">Học bù ngay</a></div>`; }
+  else if (f && f.preId && !f.postId) { const a = attempt(f.preId); if (a) banner = `<div class="card" style="border-color:var(--pri);background:var(--pri-l);margin-bottom:16px"><b>Chu trình đang dở:</b> đã làm bài kiểm tra đầu ${esc(MS[a.ms].short)} · ${esc(modeLabel(a.mode))} (${num(a.score)} điểm). Bước tiếp theo: học bù rồi làm bài kiểm tra lại. <a class="btn pri" href="#hoc-bu" style="margin-left:8px">Học bù ngay</a></div>`; }
   page(`${banner}
   <section class="hero"><div>
     <h1>Soi lỗ hổng, vun mầm tri thức</h1>
     <p class="sub" style="font-size:18px">Website tự học và tự chẩn đoán Khoa học tự nhiên 9. Em làm bài kiểm tra, hệ thống chỉ ra phần kiến thức còn hổng, em học bù đúng chỗ đó rồi làm lại để thấy mình tiến bộ.</p>
     <div class="steps">
-      <div class="step"><b>Bước 1</b><span>Làm bài Pre</span></div><div class="step"><b>Bước 2</b><span>Xem chẩn đoán</span></div>
-      <div class="step"><b>Bước 3</b><span>Học bù</span></div><div class="step"><b>Bước 4</b><span>Làm bài Post</span></div></div>
+      <div class="step"><b>Bước 1</b><span>Làm bài kiểm tra</span></div><div class="step"><b>Bước 2</b><span>Xem chẩn đoán</span></div>
+      <div class="step"><b>Bước 3</b><span>Học bù</span></div><div class="step"><b>Bước 4</b><span>Làm bài kiểm tra lại</span></div></div>
     <a class="btn pri" href="#bat-dau">Bắt đầu làm bài</a> <a class="btn" href="#thu-vien">Xem bài giảng</a>
   </div><div class="card" style="text-align:center">${DB.LOGO}</div></section>
   <h2>Kết quả chung của học sinh</h2><div id="pub"></div>
@@ -573,7 +573,7 @@ function viewHome() {
     <li>Hệ thống <b>giám sát tập trung</b>: mỗi lần chuyển tab, thu nhỏ trình duyệt hay mở ứng dụng khác đều bị ghi lại.</li>
     <li>Lần 1 và lần 2: cảnh báo. <b>Lần 3: bài làm bị đình chỉ, tính 0 điểm</b> và phải làm lại bằng mã đề khác.</li>
     <li>Mỗi lần làm, hệ thống chọn một mã đề khác (5 mã đề cho mỗi mốc).</li></ul>
-    <p id="sum" style="font-weight:700"></p><button class="btn pri" id="go" style="min-width:220px">Vào làm bài Pre</button></div>`, "Trang chủ");
+    <p id="sum" style="font-weight:700"></p><button class="btn pri" id="go" style="min-width:220px">Vào làm bài</button></div>`, "Trang chủ");
   loadPublicStats($("#pub"));
   const sum = () => { const M = MODES[choice.mode]; $("#sum").textContent = `${MS[choice.ms].label} · ${M.label}: ${M.n} câu, ${M.min} phút.`; };
   sum();
@@ -648,11 +648,11 @@ function viewResult(id) {
   const pre = a.type === "post" ? S.get("hist", []).filter(x => x.sessionId === a.sessionId && x.type === "pre" && VALID.includes(x.status)).pop() : null;
   const weak = a.weakTags;
   page(`${headCard(a)}
-    ${a.type === "post" && pre ? `<div class="card" style="margin-top:14px;border-color:var(--ok);background:var(--ok-l)"><b>So với bài Pre:</b> ${num(pre.score)} → ${num(a.score)} điểm
+    ${a.type === "post" && pre ? `<div class="card" style="margin-top:14px;border-color:var(--ok);background:var(--ok-l)"><b>So với bài kiểm tra đầu:</b> ${num(pre.score)} → ${num(a.score)} điểm
       (${a.score - pre.score >= 0 ? "+" : ""}${num(a.score - pre.score)}). <a class="btn ok" href="#so-sanh/${a.sessionId}" style="margin-left:8px">Xem bảng so sánh</a></div>` : ""}
     <div class="grid g2" style="margin-top:14px"><div class="card"><h3 style="margin-top:0">Điểm từng phân môn (thang 10)</h3>${subBars(a)}</div>
     <div class="card"><h3 style="margin-top:0">Chẩn đoán</h3>${weak.length ? `<p>Em còn <b>${weak.length} mạch kiến thức hổng</b> (đúng dưới 60%):</p><ul>${weak.map(k => `<li>${esc(tagById[k].name)}</li>`).join("")}</ul>` : `<p>Em đạt từ 60% trở lên ở mọi mạch kiến thức. Rất tốt!</p>`}
-      ${isFlowPre ? `<a class="btn pri" href="#hoc-bu">${weak.length ? "Bước 3: Học bù →" : "Tiếp tục: Làm bài Post →"}</a>` : ""}</div></div>
+      ${isFlowPre ? `<a class="btn pri" href="#hoc-bu">${weak.length ? "Bước 3: Học bù →" : "Tiếp tục: Làm bài kiểm tra lại →"}</a>` : ""}</div></div>
     <h2>Chi tiết theo mạch kiến thức</h2>${tagTable(a)}
     <h2>Xem lại bài làm</h2><div class="row no-print" style="margin-bottom:10px"><button class="btn" id="onlyw" aria-pressed="false">Chỉ hiện câu sai</button>
       <button class="btn" id="prt">In phiếu kết quả</button><button class="btn" id="csv">Tải CSV</button></div>
@@ -677,20 +677,35 @@ function cardHTML(k, read) {
 }
 function viewRemedial() {
   const f = S.get("flow", null); const a = f && f.preId && attempt(f.preId);
-  if (!a || f.postId) { page(`<div class="card"><h1>Học bù</h1><p>Em chưa có bài Pre nào cần học bù. Hãy làm bài Pre trước nhé.</p><a class="btn pri" href="#trang-chu">Về trang chủ</a></div>`, "Học bù"); return; }
+  if (!a || f.postId) { page(`<div class="card"><h1>Học bù</h1><p>Em chưa có bài kiểm tra nào cần học bù. Hãy làm bài kiểm tra trước nhé.</p><a class="btn pri" href="#trang-chu">Về trang chủ</a></div>`, "Học bù"); return; }
   const weak = a.weakTags;
-  page(`<p class="sub"><a href="#ket-qua/${a.id}">← Kết quả bài Pre</a></p><h1>Học bù đúng chỗ hổng</h1>
-    <p class="sub">${esc(MS[a.ms].label)} · ${esc(modeLabel(a.mode))} · bài Pre ${num(a.score)} điểm.
-    ${weak.length ? `Em cần đọc ${weak.length} thẻ bài giảng dưới đây và đánh dấu đã đọc, sau đó mới mở được bài Post.` : "Em không có mạch kiến thức nào bị hổng. Em có thể xem lại các bài giảng hoặc làm bài Post ngay."}</p>
+  // khung "Bước 4" hiện ở CẢ đầu và cuối trang: HS thấy ngay, học xong cũng không phải kéo lên
+  const postBox = pos => `<div class="card postbox" style="border-color:var(--pri);background:var(--pri-l);margin:14px 0">
+      <div class="row" style="justify-content:space-between"><div style="flex:1 1 300px"><h3 style="margin:0 0 4px">Bước 4: Làm bài kiểm tra lại</h3>
+      <p class="note" style="margin:0">Cùng số câu, cùng bài học và mức độ như bài đầu nhưng đổi số liệu, tình huống · ${MODES[a.mode].min} phút.</p>
+      <p class="note gate" style="margin:4px 0 0;font-weight:700"></p></div>
+      <button class="btn pri gopost" data-pos="${pos}">Vào làm bài kiểm tra lại</button></div></div>`;
+  page(`<p class="sub"><a href="#ket-qua/${a.id}">← Kết quả bài kiểm tra đầu</a></p><h1>Học bù đúng chỗ hổng</h1>
+    <p class="sub">${esc(MS[a.ms].label)} · ${esc(modeLabel(a.mode))} · bài kiểm tra đầu ${num(a.score)} điểm.
+    ${weak.length ? `Em nên đọc ${weak.length} thẻ bài giảng dưới đây và đánh dấu đã đọc trước khi làm bài kiểm tra lại.` : "Em không có mạch kiến thức nào bị hổng. Em có thể xem lại các bài giảng hoặc làm bài kiểm tra lại ngay."}</p>
+    ${postBox("top")}
     ${weak.length && a.weakLessons.length ? `<div class="card" style="margin-bottom:14px"><b>Các bài em làm sai nhiều:</b> ${a.weakLessons.filter(l => LECT[l]).map(l => `<a href="#bai-${l}">Bài ${l}</a>`).join(" · ")}</div>` : ""}
     ${weak.map(k => cardHTML(k, f.read[k])).join("")}
-    <div class="card" style="border-color:var(--pri)"><h3 style="margin-top:0">Bước 4: Làm bài Post</h3>
-      <p>Bài Post có cùng số câu, cùng bài học và mức độ như bài Pre nhưng đổi số liệu, tình huống. Thời gian ${MODES[a.mode].min} phút.</p>
-      <p id="gate" class="note"></p><button class="btn pri" id="post">Vào làm bài Post</button></div>`, "Học bù");
-  const gate = () => { const fl = S.get("flow"); const left = weak.filter(k => !fl.read[k]).length; $("#post").disabled = left > 0; $("#gate").textContent = left ? `Còn ${left} thẻ chưa đánh dấu đã đọc.` : "Em đã sẵn sàng."; };
+    ${weak.length ? postBox("bottom") : ""}`, "Học bù");
+  const left = () => { const fl = S.get("flow"); return weak.filter(k => !fl.read[k]).length; };
+  const gate = () => { const n = left(); $$(".gate").forEach(g => { g.textContent = n ? `Em mới đọc ${weak.length - n}/${weak.length} thẻ bài giảng.` : (weak.length ? "Em đã đọc hết các thẻ. Sẵn sàng làm bài!" : ""); g.style.color = n ? "var(--gap-t)" : "var(--ok)"; }); };
   $$("[data-read]").forEach(c => c.onchange = () => { const fl = S.get("flow"); fl.read[c.dataset.read] = c.checked; S.set("flow", fl); c.closest(".rem").classList.toggle("done", c.checked); gate(); });
   gate();
-  $("#post").onclick = () => rulesDialog(() => startExam({ ms: a.ms, mode: a.mode, type: "post", set: a.set, sessionId: a.sessionId, qids: shuffleBySubject(a.qids.map(id => byId[id].twin), a.mode) }), "Sẵn sàng làm bài Post?");
+  const go = () => rulesDialog(() => startExam({ ms: a.ms, mode: a.mode, type: "post", set: a.set, sessionId: a.sessionId, qids: shuffleBySubject(a.qids.map(id => byId[id].twin), a.mode) }), "Sẵn sàng làm bài kiểm tra lại?");
+  $$(".gopost").forEach(b => b.onclick = () => {
+    const n = left(); if (!n) return go();
+    $("#layer").innerHTML = `<div class="overlay" role="dialog" aria-modal="true" aria-labelledby="ht"><div class="dlg"><h2 id="ht">Em chưa học xong</h2>
+      <p>Em còn <b>${n} thẻ bài giảng</b> chưa đánh dấu đã đọc. Học bù trước sẽ giúp em làm bài kiểm tra lại tốt hơn.</p>
+      <div class="row" style="justify-content:center"><button class="btn pri" id="hlearn">Học tiếp</button><button class="btn" id="hgo">Vẫn làm bài ngay</button></div></div></div>`;
+    $("#hlearn").focus();
+    $("#hlearn").onclick = () => { $("#layer").innerHTML = ""; const c = $$(".rem").find(x => !x.classList.contains("done")); if (c) c.scrollIntoView({ block: "start" }); };
+    $("#hgo").onclick = () => { $("#layer").innerHTML = ""; go(); };
+  });
 }
 function shuffleBySubject(ids, mode) { return MODES[mode].subs.flatMap(sj => shuffle(ids.filter(id => byId[id].subject === sj))); }
 
@@ -704,18 +719,18 @@ function viewCompare(sid) {
   const tags = Object.keys(pre.tags);
   page(`<div class="card"><p class="sub" style="margin:0">Phiếu so sánh trước – sau học bù · ${esc(MS[pre.ms].label)} · ${esc(modeLabel(pre.mode))}</p>
     <h1 style="margin:6px 0">${esc(pre.name)} <span style="color:var(--mute);font-weight:500;font-size:.6em">Lớp ${esc(pre.cls)}</span></h1>
-    <div class="row" style="gap:24px"><div><div class="note">Pre</div><div class="score" style="color:var(--mute)">${num(pre.score)}</div></div><div style="font-size:40px">→</div>
-    <div><div class="note">Post</div><div class="score" style="color:var(--ok)">${num(post.score)}</div></div></div></div>
-    <h2>Điểm theo phân môn</h2><div class="scroll"><table><thead><tr><th></th><th class="num">Pre</th><th class="num">Post</th><th class="num">Thay đổi</th></tr></thead><tbody>
+    <div class="row" style="gap:24px"><div><div class="note">Lần đầu</div><div class="score" style="color:var(--mute)">${num(pre.score)}</div></div><div style="font-size:40px">→</div>
+    <div><div class="note">Sau học bù</div><div class="score" style="color:var(--ok)">${num(post.score)}</div></div></div></div>
+    <h2>Điểm theo phân môn</h2><div class="scroll"><table><thead><tr><th></th><th class="num">Lần đầu</th><th class="num">Sau học bù</th><th class="num">Thay đổi</th></tr></thead><tbody>
       ${row("<b>Tổng (thang 10)</b>", pre.score, post.score)}${Object.keys(pre.sub).map(s => row(SJ[s], pre.sub[s].score, post.sub[s] ? post.sub[s].score : 0)).join("")}</tbody></table></div>
-    <h2>Theo mạch kiến thức (tỉ lệ đúng)</h2><div class="scroll"><table><thead><tr><th>Mạch kiến thức</th><th class="num">Pre</th><th class="num">Post</th><th>Kết luận</th></tr></thead><tbody>
+    <h2>Theo mạch kiến thức (tỉ lệ đúng)</h2><div class="scroll"><table><thead><tr><th>Mạch kiến thức</th><th class="num">Lần đầu</th><th class="num">Sau học bù</th><th>Kết luận</th></tr></thead><tbody>
       ${tags.map(k => { const a = pre.tags[k].c / pre.tags[k].t, b = post.tags[k] ? post.tags[k].c / post.tags[k].t : 0;
         return `<tr><td>${esc(tagById[k].name)}</td><td class="num">${pct(a)}</td><td class="num">${pct(b)}</td><td>${a < WEAK && b >= WEAK ? '<span class="pill p-ok">Đã lấp lỗ hổng</span>' : b < WEAK ? '<span class="pill p-gap">Cần học thêm</span>' : '<span class="pill p-ok">Vững</span>'}</td></tr>`; }).join("")}</tbody></table></div>
     <h2>Tính trung thực</h2><p>Số lần rời màn hình trong cả chu trình: <b>${vio}</b> · Bài bị đình chỉ: <b>${sus}</b> ·
       ${sus === 0 && vio === 0 ? '<span class="pill p-ok">Hoàn toàn tự lực</span>' : sus === 0 ? '<span class="pill p-gap">Hợp lệ, có cảnh báo</span>' : '<span class="pill p-bad">Có bài bị đình chỉ</span>'}</p>
     <div class="row no-print"><button class="btn pri" id="prt">In phiếu so sánh</button><button class="btn" id="csv">Tải CSV</button><a class="btn" href="#trang-chu">Làm chu trình mới</a></div>`, "So sánh trước – sau");
   $("#prt").onclick = () => window.print();
-  $("#csv").onclick = () => download(`so-sanh-${pre.cls}-${pre.ms}-${pre.mode}.csv`, csv([["Họ tên", "Lớp", "Mốc", "Hình thức", "Mục", "Pre", "Post"], [pre.name, pre.cls, pre.ms, pre.mode, "Tổng", num(pre.score), num(post.score)],
+  $("#csv").onclick = () => download(`so-sanh-${pre.cls}-${pre.ms}-${pre.mode}.csv`, csv([["Họ tên", "Lớp", "Mốc", "Hình thức", "Mục", "Lần đầu", "Sau học bù"], [pre.name, pre.cls, pre.ms, pre.mode, "Tổng", num(pre.score), num(post.score)],
     ...Object.keys(pre.sub).map(s => [pre.name, pre.cls, pre.ms, pre.mode, SJ[s], num(pre.sub[s].score), num(post.sub[s] ? post.sub[s].score : 0)])]));
 }
 
@@ -724,7 +739,7 @@ function viewHistory() {
   const h = S.get("hist", []).slice().reverse(), q = S.get("queue", []);
   page(`<h1>Kết quả của em</h1><p class="sub">Các bài em đã làm trên máy này${API ? (q.length ? ` · <b>${q.length} kết quả đang chờ gửi</b> (sẽ tự gửi khi có mạng)${S.get("lastErr", "") ? ` · Lỗi gần nhất: ${esc(S.get("lastErr", ""))}` : ""}` : " · đã gửi đủ cho thầy cô") : ""}.</p>
     ${h.length ? `<div class="scroll"><table><thead><tr><th>Thời gian</th><th>Mốc</th><th>Hình thức</th><th>Loại</th><th class="num">Mã đề</th><th class="num">Điểm</th><th>Trạng thái</th><th></th></tr></thead><tbody>
-    ${h.map(a => `<tr><td>${dt(a.ts)}</td><td>${esc(MS[a.ms].short)}</td><td>${esc(modeLabel(a.mode))}</td><td>${a.type === "pre" ? "Pre" : "Post"}</td><td class="num">#0${a.set}</td><td class="num"><b>${num(a.score)}</b></td>
+    ${h.map(a => `<tr><td>${dt(a.ts)}</td><td>${esc(MS[a.ms].short)}</td><td>${esc(modeLabel(a.mode))}</td><td>${a.type === "pre" ? "Lần đầu" : "Làm lại"}</td><td class="num">#0${a.set}</td><td class="num"><b>${num(a.score)}</b></td>
       <td><span class="pill ${a.status === "Đình chỉ" ? "p-bad" : a.status === "Hết giờ" ? "p-gap" : "p-ok"}">${esc(a.status)}</span></td>
       <td><a href="#ket-qua/${a.id}">Xem</a>${a.type === "post" && VALID.includes(a.status) ? ` · <a href="#so-sanh/${a.sessionId}">So sánh</a>` : ""}</td></tr>`).join("")}</tbody></table></div>`
     : `<div class="card"><p>Em chưa làm bài nào.</p><a class="btn pri" href="#bat-dau">Làm bài đầu tiên</a></div>`}`, "Kết quả của em");
@@ -799,11 +814,11 @@ function viewTeacher() {
       ${sel("fm", T.ms, [["", "Tất cả mốc"], ...Object.keys(MS).map(k => [k, MS[k].label])])}${sel("fd", T.mode, [["", "Tất cả hình thức"], ...Object.keys(MODES).map(k => [k, MODES[k].label])])}
       <button class="btn" id="exp">Tải CSV toàn bộ</button></div>
     ${statsHTML(st, `${rows.length} lượt làm bài phù hợp bộ lọc · ${st.suspended} bài bị đình chỉ.`)}
-    <h2>Theo lớp</h2><div class="scroll"><table><thead><tr><th>Lớp</th><th class="num">Học sinh</th><th class="num">Lượt làm</th><th class="num">Chu trình đủ</th><th class="num">TB Pre</th><th class="num">TB Post</th><th class="num">Tiến bộ</th><th class="num">Đình chỉ</th></tr></thead><tbody>
+    <h2>Theo lớp</h2><div class="scroll"><table><thead><tr><th>Lớp</th><th class="num">Học sinh</th><th class="num">Lượt làm</th><th class="num">Chu trình đủ</th><th class="num">TB lần đầu</th><th class="num">TB sau học bù</th><th class="num">Tiến bộ</th><th class="num">Đình chỉ</th></tr></thead><tbody>
       ${byCls.map(([c, s]) => `<tr><td>${esc(c)}</td><td class="num">${s.students}</td><td class="num">${s.attempts}</td><td class="num">${s.pairs}</td><td class="num">${num(s.preAvg)}</td><td class="num">${num(s.postAvg)}</td><td class="num">${pct(s.improved)}</td><td class="num">${s.suspended}</td></tr>`).join("") || `<tr><td colspan="8">Chưa có dữ liệu.</td></tr>`}</tbody></table></div>
-    <h2>Bài học bị hổng nhiều nhất</h2><p class="note">Tỉ lệ bài Pre hợp lệ có bài học này đúng dưới 60% (trên ${nPre} bài Pre).</p>
+    <h2>Bài học bị hổng nhiều nhất</h2><p class="note">Tỉ lệ bài kiểm tra đầu hợp lệ có bài học này đúng dưới 60% (trên ${nPre} bài).</p>
     <div class="bars">${top.map(([l, n]) => `<div class="bar" style="grid-template-columns:minmax(0,260px) minmax(0,1fr) 60px"><span>Bài ${l}. ${esc(LESSONS[l] || "")}</span><span class="tr"><i style="width:${n / nPre * 100}%;background:var(--gap)"></i></span><span class="n">${pct(n / nPre)}</span></div>`).join("") || '<p class="note">Chưa có dữ liệu.</p>'}</div>
-    <h2>Danh sách học sinh</h2><div class="scroll"><table><thead><tr><th>Họ tên</th><th>Lớp</th><th class="num">Lượt làm</th><th class="num">Pre gần nhất</th><th class="num">Post gần nhất</th><th class="num">Rời màn hình</th><th class="num">Đình chỉ</th></tr></thead><tbody>
+    <h2>Danh sách học sinh</h2><div class="scroll"><table><thead><tr><th>Họ tên</th><th>Lớp</th><th class="num">Lượt làm</th><th class="num">Lần đầu gần nhất</th><th class="num">Sau học bù gần nhất</th><th class="num">Rời màn hình</th><th class="num">Đình chỉ</th></tr></thead><tbody>
       ${sl.map(s => `<tr><td>${esc(s.name)}</td><td>${esc(s.cls)}</td><td class="num">${s.n}</td><td class="num">${s.pre ? num(+s.pre.score) : "—"}</td><td class="num">${s.post ? num(+s.post.score) : "—"}</td><td class="num">${s.v}</td><td class="num" style="${s.sus ? "color:var(--bad);font-weight:700" : ""}">${s.sus}</td></tr>`).join("") || `<tr><td colspan="7">Chưa có dữ liệu.</td></tr>`}</tbody></table></div>`, "Giáo viên");
   $("#fc").onchange = e => { T.cls = e.target.value; viewTeacher(); }; $("#fm").onchange = e => { T.ms = e.target.value; viewTeacher(); }; $("#fd").onchange = e => { T.mode = e.target.value; viewTeacher(); };
   $("#out").onclick = () => { T = { rows: null, cls: "", ms: "", mode: "", src: "" }; viewTeacher(); };
