@@ -198,7 +198,17 @@ input.fill{min-height:48px;font-size:18px;font-weight:700;flex:1 1 auto}
 .qnav{margin-top:16px;justify-content:space-between}
 .install{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;border-color:var(--pri);background:var(--pri-l);margin:0 0 14px}
 .install .ios{margin:6px 0 0;padding-left:18px}.install .ico{display:inline-block;border:1px solid var(--pri);border-radius:6px;padding:0 6px;font-weight:800}
-@media (hover:none){.hide-touch{display:none}}
+@media (hover:none),(max-width:860px){.hide-touch{display:none}}
+.hero{display:block}.hero .sub{max-width:62ch}
+.lnk{background:none;border:0;padding:0 4px;color:var(--pri);font:inherit;font-weight:700;cursor:pointer;text-decoration:underline}
+details.rules{margin-top:12px}details.rules summary,details.more summary{cursor:pointer;font-weight:700;color:var(--pri)}
+details.more summary{font-size:17px}details.more[open] summary{margin-bottom:6px}
+.lrows{list-style:none;margin:0;padding:0}
+.lrows li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.lrows li:last-child{border-bottom:0}.lrows .st{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--mute)}.lrows .ac{white-space:nowrap;text-align:right;min-width:0}
+@media (max-width:520px){.lrows li{grid-template-columns:minmax(0,1fr) auto}.lrows .nm{grid-column:1/-1}.lrows .ac{text-align:right}}
+.toast{pointer-events:none}
+@media (max-width:600px){#grg,#msg,#mdg,#pub .g3{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#grg .pick,#msg .pick,#mdg .pick{padding:12px}#pub .kpi .v{font-size:22px}#pub .kpi .l{font-size:13px}}
 /* ---- Điện thoại dọc ≤ 480px ---- */
 @media (max-width:480px){
   main{padding:14px 12px 45vh}
@@ -264,19 +274,18 @@ input.fill{min-height:48px;font-size:18px;font-weight:700;flex:1 1 auto}
       <a href="#trang-chu" data-r="trang-chu">Trang chủ</a>
       <a href="#thu-vien" data-r="thu-vien">Thư viện bài giảng</a>
       <a href="#ket-qua-cua-em" data-r="ket-qua-cua-em">Kết quả của em</a>
-      <a href="#giao-vien" data-r="giao-vien">Giáo viên</a>
     </nav>
   </div>
 </header>
 <div id="exambar" class="exam-bar" hidden></div>
 <main id="app" tabindex="-1"></main>
-<footer class="foot no-print">Mầm Khoa Học · Soi lỗ hổng · Vun mầm tri thức · Website tự học Khoa học tự nhiên THCS (Khối 6–9, chương trình GDPT 2018).</footer>
+<footer class="foot no-print">Mầm Khoa Học · Soi lỗ hổng · Vun mầm tri thức · Website tự học Khoa học tự nhiên THCS (Khối 6–9, chương trình GDPT 2018). · <a href="#giao-vien">Dành cho giáo viên</a></footer>
 <div id="layer"></div>
 <script>
 window.MathJax = { tex: { inlineMath: [["$", "$"]], displayMath: [["\\[", "\\]"]], packages: { "[+]": ["mhchem"] } }, svg: { fontCache: "global" }, startup: { typeset: false } };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
-<script>window.MKH_GRADES = [6,7,8,9]; window.MKH_GRADE_INFO = {"6":{"q":1224,"l":55,"seq":true},"7":{"q":1440,"l":42,"seq":true},"8":{"q":1440,"l":47,"seq":false},"9":{"q":1440,"l":51,"seq":false}}; window.MKH_VERSION = "mx3752hm"; window.MKH_LOGO = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 610 190\" style=\"width:100%;height:auto;max-width:420px\" role=\"img\" aria-labelledby=\"t d\">\n  <title id=\"t\">Mầm Khoa Học – Logo<\/title>\n  <desc id=\"d\">Kính lúp chứa nguyên tử với hạt nhân lục giác, mầm xanh mọc từ vành kính: đại diện Vật lí, Hóa học, Sinh học.<\/desc>\n  <defs>\n    <radialGradient id=\"lens\" cx=\"40%\" cy=\"35%\" r=\"70%\">\n      <stop offset=\"0\" stop-color=\"#FFFFFF\"/>\n      <stop offset=\"1\" stop-color=\"#EEF2FF\"/>\n    <\/radialGradient>\n  <\/defs>\n\n  <!-- ICON -->\n  <g id=\"icon\">\n    <!-- Sinh học: mầm xanh mọc từ vành kính -->\n    <path d=\"M90 50 C90 42 91 35 92 28\" fill=\"none\" stroke=\"#15803D\" stroke-width=\"5\" stroke-linecap=\"round\"/>\n    <path d=\"M92 30 C100 11 121 7 133 13 C125 30 107 37 92 30 Z\" fill=\"#22C55E\"/>\n    <path d=\"M90 37 C80 23 63 20 52 26 C60 40 78 45 90 37 Z\" fill=\"#65A30D\"/>\n\n    <!-- Tay cầm kính lúp -->\n    <line x1=\"133\" y1=\"148\" x2=\"166\" y2=\"181\" stroke=\"#312E81\" stroke-width=\"15\" stroke-linecap=\"round\"/>\n\n    <!-- Mặt kính lúp -->\n    <circle cx=\"90\" cy=\"105\" r=\"56\" fill=\"url(#lens)\" stroke=\"#4F46E5\" stroke-width=\"10\"/>\n\n    <!-- Vật lí: quỹ đạo nguyên tử -->\n    <g fill=\"none\" stroke=\"#0EA5E9\" stroke-width=\"3.5\">\n      <ellipse cx=\"90\" cy=\"105\" rx=\"38\" ry=\"14\"/>\n      <ellipse cx=\"90\" cy=\"105\" rx=\"38\" ry=\"14\" transform=\"rotate(60 90 105)\"/>\n      <ellipse cx=\"90\" cy=\"105\" rx=\"38\" ry=\"14\" transform=\"rotate(-60 90 105)\"/>\n    <\/g>\n    <circle cx=\"128\" cy=\"105\" r=\"4.5\" fill=\"#0EA5E9\"/>\n    <circle cx=\"71\" cy=\"72\" r=\"4.5\" fill=\"#0EA5E9\"/>\n\n    <!-- Hóa học: hạt nhân hình vòng lục giác (benzene) -->\n    <polygon points=\"90,94 99.5,99.5 99.5,110.5 90,116 80.5,110.5 80.5,99.5\" fill=\"#C026D3\"/>\n    <circle cx=\"90\" cy=\"105\" r=\"4\" fill=\"#FFFFFF\"/>\n  <\/g>\n\n  <!-- WORDMARK -->\n  <text x=\"196\" y=\"108\" font-family=\"'Be Vietnam Pro','Nunito','Segoe UI',Arial,sans-serif\" font-size=\"54\" font-weight=\"800\" letter-spacing=\"-0.5\">\n    <tspan fill=\"#15803D\">Mầm<\/tspan><tspan fill=\"#312E81\" dx=\"14\">Khoa Học<\/tspan>\n  <\/text>\n  <text x=\"198\" y=\"144\" font-family=\"'Be Vietnam Pro','Nunito','Segoe UI',Arial,sans-serif\" font-size=\"19\" font-weight=\"500\" fill=\"#475569\" letter-spacing=\"0.3\">Soi lỗ hổng · Vun mầm tri thức<\/text>\n\n  <!-- 3 chấm màu phân môn -->\n  <g>\n    <circle cx=\"204\" cy=\"166\" r=\"5\" fill=\"#0EA5E9\"/>\n    <circle cx=\"220\" cy=\"166\" r=\"5\" fill=\"#C026D3\"/>\n    <circle cx=\"236\" cy=\"166\" r=\"5\" fill=\"#22C55E\"/>\n  <\/g>\n<\/svg>\n";</script>
+<script>window.MKH_GRADES = [6,7,8,9]; window.MKH_GRADE_INFO = {"6":{"q":1224,"l":55,"seq":true},"7":{"q":1440,"l":42,"seq":true},"8":{"q":1440,"l":47,"seq":false},"9":{"q":1440,"l":51,"seq":false}}; window.MKH_VERSION = "mx38gt5v"; window.MKH_LOGO = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 610 190\" style=\"width:100%;height:auto;max-width:420px\" role=\"img\" aria-labelledby=\"t d\">\n  <title id=\"t\">Mầm Khoa Học – Logo<\/title>\n  <desc id=\"d\">Kính lúp chứa nguyên tử với hạt nhân lục giác, mầm xanh mọc từ vành kính: đại diện Vật lí, Hóa học, Sinh học.<\/desc>\n  <defs>\n    <radialGradient id=\"lens\" cx=\"40%\" cy=\"35%\" r=\"70%\">\n      <stop offset=\"0\" stop-color=\"#FFFFFF\"/>\n      <stop offset=\"1\" stop-color=\"#EEF2FF\"/>\n    <\/radialGradient>\n  <\/defs>\n\n  <!-- ICON -->\n  <g id=\"icon\">\n    <!-- Sinh học: mầm xanh mọc từ vành kính -->\n    <path d=\"M90 50 C90 42 91 35 92 28\" fill=\"none\" stroke=\"#15803D\" stroke-width=\"5\" stroke-linecap=\"round\"/>\n    <path d=\"M92 30 C100 11 121 7 133 13 C125 30 107 37 92 30 Z\" fill=\"#22C55E\"/>\n    <path d=\"M90 37 C80 23 63 20 52 26 C60 40 78 45 90 37 Z\" fill=\"#65A30D\"/>\n\n    <!-- Tay cầm kính lúp -->\n    <line x1=\"133\" y1=\"148\" x2=\"166\" y2=\"181\" stroke=\"#312E81\" stroke-width=\"15\" stroke-linecap=\"round\"/>\n\n    <!-- Mặt kính lúp -->\n    <circle cx=\"90\" cy=\"105\" r=\"56\" fill=\"url(#lens)\" stroke=\"#4F46E5\" stroke-width=\"10\"/>\n\n    <!-- Vật lí: quỹ đạo nguyên tử -->\n    <g fill=\"none\" stroke=\"#0EA5E9\" stroke-width=\"3.5\">\n      <ellipse cx=\"90\" cy=\"105\" rx=\"38\" ry=\"14\"/>\n      <ellipse cx=\"90\" cy=\"105\" rx=\"38\" ry=\"14\" transform=\"rotate(60 90 105)\"/>\n      <ellipse cx=\"90\" cy=\"105\" rx=\"38\" ry=\"14\" transform=\"rotate(-60 90 105)\"/>\n    <\/g>\n    <circle cx=\"128\" cy=\"105\" r=\"4.5\" fill=\"#0EA5E9\"/>\n    <circle cx=\"71\" cy=\"72\" r=\"4.5\" fill=\"#0EA5E9\"/>\n\n    <!-- Hóa học: hạt nhân hình vòng lục giác (benzene) -->\n    <polygon points=\"90,94 99.5,99.5 99.5,110.5 90,116 80.5,110.5 80.5,99.5\" fill=\"#C026D3\"/>\n    <circle cx=\"90\" cy=\"105\" r=\"4\" fill=\"#FFFFFF\"/>\n  <\/g>\n\n  <!-- WORDMARK -->\n  <text x=\"196\" y=\"108\" font-family=\"'Be Vietnam Pro','Nunito','Segoe UI',Arial,sans-serif\" font-size=\"54\" font-weight=\"800\" letter-spacing=\"-0.5\">\n    <tspan fill=\"#15803D\">Mầm<\/tspan><tspan fill=\"#312E81\" dx=\"14\">Khoa Học<\/tspan>\n  <\/text>\n  <text x=\"198\" y=\"144\" font-family=\"'Be Vietnam Pro','Nunito','Segoe UI',Arial,sans-serif\" font-size=\"19\" font-weight=\"500\" fill=\"#475569\" letter-spacing=\"0.3\">Soi lỗ hổng · Vun mầm tri thức<\/text>\n\n  <!-- 3 chấm màu phân môn -->\n  <g>\n    <circle cx=\"204\" cy=\"166\" r=\"5\" fill=\"#0EA5E9\"/>\n    <circle cx=\"220\" cy=\"166\" r=\"5\" fill=\"#C026D3\"/>\n    <circle cx=\"236\" cy=\"166\" r=\"5\" fill=\"#22C55E\"/>\n  <\/g>\n<\/svg>\n";</script>
 
 <script>
 (function () {
@@ -363,7 +372,7 @@ function typeset(el) {
   if (window.MathJax && MathJax.typesetPromise) { if (MathJax.startup && MathJax.startup.promise) MathJax.startup.promise.then(go); else go(); }
   else { let n = 0; const t = setInterval(() => { if (window.MathJax && MathJax.typesetPromise) { clearInterval(t); typeset(el); } else if (++n > 60) clearInterval(t); }, 250); }
 }
-function toast(msg) { const t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status"); t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); }
+function toast(msg) { const t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status"); t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 1600); }
 function download(name, text, type) {
   const b = new Blob(["﻿" + text], { type: type || "text/csv;charset=utf-8" });
   const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click();
@@ -424,6 +433,7 @@ function aggregate(rows) {
     suspended: rows.filter(r => r.status === "Đình chỉ").length, bySubject };
 }
 function statsHTML(st, source) {
+  const w = document.getElementById("pubwrap"); if (w) w.hidden = !(st && st.attempts > 0);
   const k = (v, l, c) => `<div class="kpi ${c || ""}"><div class="v">${v}</div><div class="l">${l}</div></div>`;
   const bars = ["PHY", "CHE", "BIO"].map(s => { const b = st.bySubject[s]; if (!b || !b.n) return "";
     return `<div class="bar"><span>${SJ[s]} · Lần đầu</span><span class="tr"><i style="width:${b.pre * 10}%;background:${SJC[s]};opacity:.45"></i></span><span class="n">${num(b.pre, 1)}</span></div>
@@ -438,7 +448,6 @@ function statsHTML(st, source) {
 async function loadPublicStats(el) {
   const local = err => { el.innerHTML = statsHTML(aggregate(S.get("hist", []).map(toRow)), API ? `⚠ KHÔNG KẾT NỐI ĐƯỢC MÁY CHỦ: đang hiện số liệu trên máy này. Chi tiết lỗi: ${err || "không rõ"}. Trang đang mở từ: ${location.protocol}//${location.host || "(file trên máy)"}.` : "Chưa kết nối máy chủ: đang hiện số liệu trên máy này."); };
   if (!API) return local();
-  el.innerHTML = `<p class="note">Đang tải số liệu…</p>`;
   try { const st = await getJSON({ action: "stats" }); if (!st || st.error) throw new Error("máy chủ trả lỗi: " + (st && st.error)); el.innerHTML = statsHTML(st, `Cập nhật lúc ${clock(st.updated || Date.now())}.`); }
   catch (e) { local(String(e && e.message || e)); }
 }
@@ -837,55 +846,54 @@ function viewHome() {
   else if (f && f.preId && !f.postId) { const a = attempt(f.preId); if (a) banner = `<div class="card" style="border-color:var(--pri);background:var(--pri-l);margin-bottom:16px"><b>Chu trình đang dở:</b> đã làm bài kiểm tra đầu Khối ${a.grade || 9} · ${esc(msShort(a.ms))} · ${esc(modeLabel(a.mode))} (${num(a.score)} điểm). Bước tiếp theo: học bù rồi làm bài kiểm tra lại. <a class="btn pri" href="#hoc-bu" style="margin-left:8px">Học bù ngay</a></div>`; }
   const gradeCard = g => {
     const on = AVAIL.includes(g), inf = INFO[g] || {};
-    if (!on) return `<div class="grade" aria-disabled="true"><div class="t">Khối ${g}</div><div class="s">Đang phát triển – Mở rộng giai đoạn tiếp theo</div></div>`;
-    return `<button class="pick" data-grade="${g}" aria-pressed="${CUR === g}"><div class="t">Khối ${g}</div><div class="s">${inf.q ? `${inf.q.toLocaleString("vi-VN")} câu hỏi · ${inf.l} bài giảng` : "Đang mở"}</div><div class="s">${inf.seq ? "Học tuần tự: đề theo đúng bài đã học" : "Lí – Hóa – Sinh song song"}</div></button>`;
+    if (!on) return `<div class="grade" aria-disabled="true"><div class="t">Khối ${g}</div><div class="s">Sắp có</div></div>`;
+    return `<button class="pick" data-grade="${g}" aria-pressed="${CUR === g}"><div class="t">Khối ${g}</div><div class="s">${inf.l ? inf.l + " bài giảng" : "Đang mở"}</div></button>`;
   };
+  const who = full ? `<p class="who" style="margin:0">Chào <b>${esc(u.name)}</b> – lớp <b>${esc(u.cls)}</b> · ${esc(u.school)} · ${esc(u.year)} <button class="lnk" id="chg" type="button">(sửa)</button></p>` : "";
   page(`${banner}
-  <section class="hero"><div>
+  <section class="hero">
     <h1 class="slogan"><span>Soi lỗ hổng,</span> <span>vun mầm tri thức</span></h1>
-    <p class="sub" style="font-size:18px">Website tự học và tự chẩn đoán Khoa học tự nhiên THCS. Em làm bài kiểm tra, hệ thống chỉ ra phần kiến thức còn hổng, em học bù đúng chỗ đó rồi làm lại để thấy mình tiến bộ.</p>
+    <p class="sub" style="font-size:17px">Làm bài kiểm tra → xem phần còn hổng → học bù đúng chỗ đó → làm lại để thấy mình tiến bộ.</p>
     <div class="steps">
       <div class="step"><b>Bước 1</b><span>Làm bài kiểm tra</span></div><div class="step"><b>Bước 2</b><span>Xem chẩn đoán</span></div>
       <div class="step"><b>Bước 3</b><span>Học bù</span></div><div class="step"><b>Bước 4</b><span>Làm bài kiểm tra lại</span></div></div>
     <a class="btn pri" href="#bat-dau">Bắt đầu làm bài</a> <a class="btn" href="#thu-vien">Xem bài giảng</a>
-  </div><div class="card" style="text-align:center">${window.MKH_LOGO || ""}</div></section>
+  </section>
   <div id="install"></div>
-  <h2>Kết quả chung của học sinh</h2><div id="pub"></div>
   <h2 id="bat-dau">Bắt đầu</h2>
-  <div class="card"><h3 style="margin-top:0">1. Thông tin của em</h3>
-    ${full ? `<p style="margin:0">Xin chào <b>${esc(u.name)}</b> · Lớp <b>${esc(u.cls)}</b> · ${esc(u.school)} · Năm học <b>${esc(u.year)}</b>. <button class="btn" id="chg" style="min-height:36px;margin-left:8px">Đổi thông tin</button></p>` : (u ? `<p class="note" style="margin:0 0 8px;color:var(--gap-t)">Em bổ sung thêm <b>Trường</b> và <b>Năm học</b> nhé.</p>` : "")}
+  <div class="card"><h3 style="margin-top:0">1. Chọn khối lớp</h3><div class="grid g4" id="grg">${[6, 7, 8, 9].map(gradeCard).join("")}</div></div>
+  <div class="card" style="margin-top:14px" id="buoc-3"><h3 style="margin-top:0">2. Chọn mốc kiểm tra · Khối ${CUR}</h3><div class="grid g4" id="msg">
+    ${Object.keys(MS).map(k => `<button class="pick" data-ms="${k}" aria-pressed="${choice.ms === k}"><div class="t">${MS[k].label}</div><div class="s">${esc(MS[k].scope)}</div>${G.seq ? `<div class="s">Gồm: ${esc(msSubjects(k))}</div>` : ""}</button>`).join("")}</div>
+    ${G.seq ? `<p class="note" style="margin-bottom:0">Khối ${CUR} học từng phân môn lần lượt nên đề chỉ gồm những bài em đã học tới mốc này.</p>` : ""}</div>
+  <div class="card" style="margin-top:14px"><h3 style="margin-top:0">3. Chọn môn</h3><div class="grid g4" id="mdg">
+    ${Object.keys(MODES).map(k => `<button class="pick m-${k}" data-mode="${k}" aria-pressed="${choice.mode === k}"><div class="t">${MODES[k].label}</div><div class="s">${MODES[k].n} câu · ${MODES[k].min} phút</div>${k === "KHTN" ? `<div class="s">${modeDesc(k)}</div>` : ""}</button>`).join("")}</div></div>
+  <div class="card" style="margin-top:14px;border-color:var(--pri)" id="buoc-4"><h3 style="margin-top:0">4. Thông tin của em</h3>
+    ${who}${!full && u ? `<p class="note" style="margin:0 0 8px;color:var(--gap-t)">Em bổ sung thêm <b>Trường</b> và <b>Năm học</b> nhé.</p>` : ""}
     <form id="uf" class="grid g2" ${full ? "hidden" : ""} autocomplete="on">
       <div><label class="f" for="nm">Họ và tên</label><input class="in" id="nm" name="name" maxlength="60" required autocomplete="name" placeholder="Ví dụ: Nguyễn Văn An" value="${esc(u ? u.name : "")}"></div>
-      <div><label class="f" for="cl">Lớp</label><input class="in" id="cl" name="class" maxlength="12" required autocapitalize="characters" autocorrect="off" placeholder="Ví dụ: ${CUR}A1" value="${esc(u ? u.cls : "")}"></div>
-      <div><label class="f" for="sc">Trường</label><input class="in" id="sc" name="school" maxlength="80" required autocorrect="off" placeholder="Ví dụ: THCS …" value="${esc(u && u.school ? u.school : "")}"></div>
+      <div><label class="f" for="cl">Lớp</label><input class="in" id="cl" name="class" maxlength="12" required autocapitalize="characters" autocorrect="off" inputmode="text" placeholder="Ví dụ: ${CUR}.1" value="${esc(u ? u.cls : "")}"></div>
+      <div><label class="f" for="sc">Trường</label><input class="in" id="sc" name="school" maxlength="80" required autocorrect="off" placeholder="Ví dụ: THCS A" value="${esc(u && u.school ? u.school : "")}"></div>
       <div><label class="f" for="yr">Năm học</label><select class="in" id="yr" name="year">${yearOptions().map(y => `<option ${y === (u && u.year ? u.year : schoolYearOf()) ? "selected" : ""}>${y}</option>`).join("")}</select></div>
-      <div><button class="btn pri" type="submit">Lưu thông tin</button></div>
-      <p class="note" style="align-self:end">Họ tên và tên trường chỉ thầy cô xem được. Trang công khai và minh chứng nghiên cứu chỉ dùng số liệu tổng hợp, đã ẩn danh.</p></form>
-  </div>
-  <div class="card" style="margin-top:14px"><h3 style="margin-top:0">2. Chọn khối lớp</h3><div class="grid g4" id="grg">${[6, 7, 8, 9].map(gradeCard).join("")}</div></div>
-  <div class="card" style="margin-top:14px" id="buoc-3"><h3 style="margin-top:0">3. Chọn mốc kiểm tra · Khối ${CUR}</h3><div class="grid g4" id="msg">
-    ${Object.keys(MS).map(k => `<button class="pick" data-ms="${k}" aria-pressed="${choice.ms === k}"><div class="t">${MS[k].label}</div><div class="s">${esc(MS[k].scope)}</div>${G.seq ? `<div class="s">Gồm: ${esc(msSubjects(k))}</div>` : ""}<div class="s">Rút từ ${poolSize(k).toLocaleString("vi-VN")} câu</div></button>`).join("")}</div></div>
-  <div class="card" style="margin-top:14px"><h3 style="margin-top:0">4. Chọn hình thức</h3><div class="grid g4" id="mdg">
-    ${Object.keys(MODES).map(k => `<button class="pick m-${k}" data-mode="${k}" aria-pressed="${choice.mode === k}"><div class="t">${MODES[k].label}</div><div class="s">${MODES[k].n} câu · ${MODES[k].min} phút</div><div class="s">${modeDesc(k)}</div></button>`).join("")}</div>
-    ${G.seq ? `<p class="note" style="margin-bottom:0">Khối ${CUR} học các phân môn lần lượt nên đề chỉ gồm những bài em đã học tới mốc này.</p>` : ""}</div>
-  <div class="card" style="margin-top:14px;border-color:var(--pri)"><h3 style="margin-top:0">Quy chế làm bài</h3>
-    <ul style="margin:0 0 12px;padding-left:20px"><li>Đồng hồ đếm ngược, hết giờ hệ thống <b>tự nộp bài</b>.</li>
-    <li>Hệ thống <b>giám sát tập trung</b>: mỗi lần chuyển tab, thu nhỏ trình duyệt hay mở ứng dụng khác đều bị ghi lại.</li>
-    <li>Lần 1 và lần 2: cảnh báo. <b>Lần 3: bài làm bị đình chỉ, tính 0 điểm</b> và phải làm lại bằng mã đề khác.</li>
-    <li>Mỗi lần làm, hệ thống chọn một mã đề khác (5 mã đề cho mỗi mốc).</li>
-    <li>Đề gồm phần lớn câu <b>trắc nghiệm ABCD</b>, kèm <b>1 câu Đúng/Sai</b> từng ý, <b>1 câu điền đáp số</b> và <b>1 câu nối cột</b> (chạm chọn, không cần kéo thả).</li></ul>
-    <p id="sum" style="font-weight:700"></p><button class="btn pri" id="go" style="min-width:220px">Vào làm bài</button></div>`, "Trang chủ");
+      <div><button class="btn" type="submit">Lưu thông tin</button></div>
+      <p class="note" style="align-self:end">Họ tên và tên trường chỉ thầy cô xem được. Số liệu công khai đều đã ẩn danh.</p></form>
+    <details class="rules" ${full ? "" : "open"}><summary>Quy chế làm bài</summary>
+    <ul style="margin:6px 0 0;padding-left:20px"><li>Đồng hồ đếm ngược, hết giờ hệ thống <b>tự nộp bài</b>.</li>
+    <li>Mỗi lần chuyển tab, thu nhỏ trình duyệt hay mở ứng dụng khác đều bị ghi lại. Lần 1, 2: cảnh báo. <b>Lần 3: đình chỉ, tính 0 điểm</b>.</li>
+    <li>Mỗi lần làm là một mã đề khác (5 mã đề cho mỗi mốc).</li>
+    <li>Đề gồm phần lớn câu <b>trắc nghiệm ABCD</b>, kèm <b>1 câu Đúng/Sai</b> từng ý, <b>1 câu điền đáp số</b> và <b>1 câu nối cột</b> (chạm chọn, không cần kéo thả).</li></ul></details>
+    <p id="sum" style="font-weight:700;margin:14px 0 10px"></p><button class="btn pri" id="go" style="min-width:220px">Vào làm bài</button></div>
+  <section id="pubwrap" hidden><h2>Kết quả chung của học sinh</h2><div id="pub"></div></section>`, "Trang chủ");
   loadPublicStats($("#pub")); renderInstall();
   const sum = () => { const M = MODES[choice.mode]; $("#sum").textContent = `Khối ${CUR} · ${MS[choice.ms].label} · ${M.label}: ${M.n} câu, ${M.min} phút.`; };
   sum();
   $$("#grg .pick").forEach(b => b.onclick = () => { const g = +b.dataset.grade; if (g !== CUR) chooseGrade(g); });
   $$("#msg .pick").forEach(b => b.onclick = () => { choice.ms = b.dataset.ms; $$("#msg .pick").forEach(x => x.setAttribute("aria-pressed", x === b)); sum(); });
   $$("#mdg .pick").forEach(b => b.onclick = () => { choice.mode = b.dataset.mode; $$("#mdg .pick").forEach(x => x.setAttribute("aria-pressed", x === b)); sum(); });
-  const saveUser = () => { const name = $("#nm").value.replace(/\s+/g, " ").trim(), cls = $("#cl").value.replace(/\s+/g, "").toUpperCase(),
+  const saveUser = () => { const name = $("#nm").value.replace(/\s+/g, " ").trim(), cls = $("#cl").value.replace(/\s+/g, "").replace(/[\/,\-_]/g, ".").toUpperCase(), // 9/1, 9,1, 9-1 → 9.1
       school = $("#sc").value.replace(/\s+/g, " ").trim(), year = $("#yr").value;
     if (name.length < 2 || !cls || school.length < 3 || !/^\d{4}-\d{4}$/.test(year)) return false; S.set("user", { name, cls, school, year }); return true; };
-  $("#uf").onsubmit = e => { e.preventDefault(); if (!saveUser()) { toast("Em hãy nhập đủ họ tên, lớp, trường và năm học."); return; } toast("Đã lưu thông tin."); viewHome(); setTimeout(() => $("#msg").scrollIntoView(), 50); };
-  if ($("#chg")) $("#chg").onclick = () => { $("#uf").hidden = false; $("#nm").focus(); };
+  $("#uf").onsubmit = e => { e.preventDefault(); if (!saveUser()) { toast("Em hãy nhập đủ họ tên, lớp, trường và năm học."); return; } toast("Đã lưu thông tin."); viewHome(); setTimeout(() => { const g = $("#go"); if (g) g.scrollIntoView({ block: "center" }); }, 50); };
+  if ($("#chg")) $("#chg").onclick = () => { $("#uf").hidden = false; $("#chg").closest(".who").hidden = true; $("#nm").focus(); };
   $("#go").onclick = () => {
     // ô đang mở (mới nhập hoặc đang sửa) thì tự lưu luôn, không bắt bấm "Lưu thông tin"
     if (!$("#uf").hidden && !saveUser()) { toast("Em hãy nhập đủ họ tên, lớp, trường và năm học trước."); $("#uf").scrollIntoView({ block: "center" }); $("#nm").focus(); return; }
@@ -930,12 +938,13 @@ function subBars(a) {
     return `<div class="bar"><span>${SJ[s]}</span><span class="tr"><i style="width:${x.score * 10}%;background:${SJC[s]}"></i></span><span class="n">${num(x.score)}</span></div>`; }).join("")}</div>`;
 }
 function tagTable(a) {
-  return `<div class="scroll"><table><thead><tr><th>Mạch kiến thức</th><th class="num">Đúng</th><th class="num">Tỉ lệ</th><th>Đánh giá</th></tr></thead><tbody>
-    ${Object.keys(a.tags).map(k => { const t = a.tags[k], r = t.c / t.t, w = r < WEAK;
-      return `<tr><td>${sjPill(tagById[k].subject)} ${esc(tagById[k].name)}</td><td class="num">${num(t.c)}/${t.t}</td><td class="num">${pct(r)}</td><td>${w ? '<span class="pill p-gap">Hổng kiến thức – Cần học bù</span>' : '<span class="pill p-ok">Đạt</span>'}</td></tr>`; }).join("")}</tbody></table></div>
-    <h3>Theo từng bài học</h3><div class="scroll"><table><thead><tr><th>Bài</th><th class="num">Đúng</th><th class="num">Tỉ lệ</th><th></th></tr></thead><tbody>
+  const row = (nm, t, act) => `<li><span class="nm">${nm}</span><span class="st">${num(t.c)}/${t.t} · ${pct(t.c / t.t)}</span><span class="ac">${act}</span></li>`;
+  return `<h3>Theo mạch kiến thức</h3><ul class="lrows">
+    ${Object.keys(a.tags).map(k => { const t = a.tags[k], w = t.c / t.t < WEAK;
+      return row(`${sjPill(tagById[k].subject)} ${esc(tagById[k].name)}`, t, w ? '<span class="pill p-gap">Cần học bù</span>' : '<span class="pill p-ok">Đạt</span>'); }).join("")}</ul>
+    <h3>Theo từng bài học</h3><ul class="lrows">
     ${Object.keys(a.lessons).map(Number).sort((x, y) => x - y).map(l => { const t = a.lessons[l], r = t.c / t.t;
-      return `<tr><td>Bài ${l}. ${esc(LESSONS[l] || "")}</td><td class="num">${num(t.c)}/${t.t}</td><td class="num">${pct(r)}</td><td style="white-space:nowrap">${r < WEAK && LECT[l] ? `<a href="#bai-${l}">Học lại</a>` : ""}</td></tr>`; }).join("")}</tbody></table></div>`;
+      return row(`Bài ${l}. ${esc(LESSONS[l] || "")}`, t, r < WEAK && LECT[l] ? `<a href="#bai-${l}">Học lại</a>` : (r < WEAK ? "" : '<span class="pill p-ok">Đạt</span>')); }).join("")}</ul>`;
 }
 function headCard(a) {
   return `<div class="card"><div class="row" style="justify-content:space-between;align-items:flex-start">
@@ -968,14 +977,17 @@ function viewResult(id) {
   page(`${headCard(a)}
     ${a.type === "post" && pre ? `<div class="card" style="margin-top:14px;border-color:var(--ok);background:var(--ok-l)"><b>So với bài kiểm tra đầu:</b> ${num(pre.score)} → ${num(a.score)} điểm
       (${a.score - pre.score >= 0 ? "+" : ""}${num(a.score - pre.score)}). <a class="btn ok" href="#so-sanh/${a.sessionId}" style="margin-left:8px">Xem bảng so sánh</a></div>` : ""}
-    <div class="grid g2" style="margin-top:14px"><div class="card"><h3 style="margin-top:0">Điểm từng phân môn (thang 10)</h3>${subBars(a)}</div>
-    <div class="card"><h3 style="margin-top:0">Chẩn đoán</h3>${weak.length ? `<p>Em còn <b>${weak.length} mạch kiến thức hổng</b> (đúng dưới 60%):</p><ul>${weak.map(k => `<li>${esc(tagById[k].name)}</li>`).join("")}</ul>` : `<p>Em đạt từ 60% trở lên ở mọi mạch kiến thức. Rất tốt!</p>`}
-      ${isFlowPre ? `<a class="btn pri" href="#hoc-bu">${weak.length ? "Bước 3: Học bù →" : "Tiếp tục: Làm bài kiểm tra lại →"}</a>` : ""}</div></div>
-    <h2>Chi tiết theo mạch kiến thức</h2>${tagTable(a)}
-    <h2>Xem lại bài làm</h2><div class="row no-print" style="margin-bottom:10px"><button class="btn" id="onlyw" aria-pressed="false">Chỉ hiện câu sai</button>
+    <div class="grid g2" style="margin-top:14px">
+    <div class="card" style="border-color:${weak.length ? "var(--gap)" : "var(--ok)"}"><h3 style="margin-top:0">Chẩn đoán</h3>${weak.length ? `<p>Em còn <b>${weak.length} mạch kiến thức hổng</b> (đúng dưới 60%):</p><ul>${weak.map(k => `<li>${esc(tagById[k].name)}</li>`).join("")}</ul>` : `<p>Em đạt từ 60% trở lên ở mọi mạch kiến thức. Rất tốt!</p>`}
+      ${isFlowPre ? `<a class="btn pri" href="#hoc-bu">${weak.length ? "Bước 3: Học bù →" : "Tiếp tục: Làm bài kiểm tra lại →"}</a>` : ""}</div>
+    <div class="card"><h3 style="margin-top:0">Điểm từng phân môn (thang 10)</h3>${subBars(a)}</div></div>
+    <details class="card more" style="margin-top:14px"><summary>Chi tiết theo mạch kiến thức và từng bài học</summary>${tagTable(a)}</details>
+    <h2>Xem lại bài làm</h2><div class="row no-print" style="margin-bottom:10px"><button class="btn" id="onlyw" aria-pressed="true">Xem tất cả các câu</button>
       <button class="btn" id="prt">In phiếu kết quả</button><button class="btn" id="csv">Tải CSV</button></div>
+    <p class="note" id="allok" hidden>Em làm đúng hết. Bấm “Xem tất cả các câu” để xem lại lời giải.</p>
     <div id="rv">${reviewHTML(a)}</div>`, "Kết quả");
-  $("#onlyw").onclick = e => { const on = e.target.getAttribute("aria-pressed") !== "true"; e.target.setAttribute("aria-pressed", on); e.target.textContent = on ? "Hiện tất cả các câu" : "Chỉ hiện câu sai"; $$("#rv details").forEach(d => { d.hidden = on && d.dataset.ok === "true"; }); };
+  const filt = on => { $("#onlyw").setAttribute("aria-pressed", on); $("#onlyw").textContent = on ? "Xem tất cả các câu" : "Chỉ hiện câu sai"; let shown = 0; $$("#rv details").forEach(d => { d.hidden = on && d.dataset.ok === "true"; if (!d.hidden) shown++; }); $("#allok").hidden = !(on && !shown); };
+  filt(true); $("#onlyw").onclick = () => filt($("#onlyw").getAttribute("aria-pressed") !== "true");
   $("#prt").onclick = () => window.print();
   $("#csv").onclick = () => { const its = itemsOf(a); download(`ket-qua-${a.cls}-${a.ms}-${a.mode}-${a.type}.csv`, csv([["Câu", "Dạng", "Mã câu", "Phân môn", "Bài", "Mức độ", "TAG", "Em trả lời", "Đáp án", "Điểm câu"],
     ...a.qids.map((id, i) => { const q = byId[id], it = its[i]; return [i + 1, it.t, id, SJ[q.subject], q.lesson, LV[q.level], q.tag, ansText(it, q, a.ans[i]), keyText(it, q), num(a.pts ? a.pts[i] : scoreItem(it, id, a.ans[i]).pts)]; })])); };
