@@ -208,6 +208,14 @@ details.more summary{font-size:17px}details.more[open] summary{margin-bottom:6px
 .lrows li:last-child{border-bottom:0}.lrows .st{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--mute)}.lrows .ac{white-space:nowrap;text-align:right;min-width:0}
 @media (max-width:520px){.lrows li{grid-template-columns:minmax(0,1fr) auto}.lrows .nm{grid-column:1/-1}.lrows .ac{text-align:right}}
 .toast{pointer-events:none}
+/* công thức dạng chữ (khi máy học sinh không tải được MathJax) */
+.tx sup,.tx sub{font-size:.72em;line-height:0}
+.tf{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .12em;font-size:.92em;line-height:1.2}
+.tf>.tn{border-bottom:1px solid currentColor;padding:0 .2em}.tf>.td{padding:0 .2em}
+.ov{text-decoration:overline}
+.xa{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1;margin:0 .25em}.xa>small{font-size:.62em}
+.tx.disp{display:block;text-align:center;font-size:1.12em;margin:4px 0}
+
 @media (max-width:600px){#grg,#msg,#mdg,#pub .g3{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#grg .pick,#msg .pick,#mdg .pick{padding:12px}#pub .kpi .v{font-size:22px}#pub .kpi .l{font-size:13px}}
 /* ---- Điện thoại dọc ≤ 480px ---- */
 @media (max-width:480px){
@@ -282,10 +290,20 @@ details.more summary{font-size:17px}details.more[open] summary{margin-bottom:6px
 <footer class="foot no-print">Mầm Khoa Học · Soi lỗ hổng · Vun mầm tri thức · Website tự học Khoa học tự nhiên THCS (Khối 6–9, chương trình GDPT 2018). · <a href="#giao-vien">Dành cho giáo viên</a></footer>
 <div id="layer"></div>
 <script>
-window.MathJax = { tex: { inlineMath: [["$", "$"]], displayMath: [["\\[", "\\]"]], packages: { "[+]": ["mhchem"] } }, svg: { fontCache: "global" }, startup: { typeset: false } };
+window.MathJax = { tex: { inlineMath: [["$", "$"]], displayMath: [["\\[", "\\]"]], packages: { "[+]": ["mhchem"] } }, svg: { fontCache: "global" },
+  startup: { typeset: false, ready: function () { MathJax.startup.defaultReady(); MathJax.startup.promise.then(function () { document.dispatchEvent(new Event("mj-ready")); }); } } };
+/* Nạp MathJax (vẽ công thức). Máy chủ thứ nhất lỗi thì thử máy chủ khác; hỏng hết thì web tự hiện công thức dạng chữ. */
+(function () {
+  var L = ["https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js", "https://unpkg.com/mathjax@3.2.2/es5/tex-svg-full.js",
+    "https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg-full.js"], i = 0;
+  function next() {
+    if (i >= L.length) { window.__mjFail = true; document.dispatchEvent(new Event("mj-fail")); return; }
+    var s = document.createElement("script"); s.src = L[i++]; s.async = true; s.onerror = next; document.head.appendChild(s);
+  }
+  next();
+})();
 </script>
-<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
-<script>window.MKH_GRADES = [6,7,8,9]; window.MKH_GRADE_INFO = {"6":{"q":1224,"l":55,"seq":true},"7":{"q":1440,"l":42,"seq":true},"8":{"q":1440,"l":47,"seq":false},"9":{"q":1440,"l":51,"seq":false}}; window.MKH_VERSION = "mx5kqm9l"; window.MKH_LOGO = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 610 190\" style=\"width:100%;height:auto;max-width:420px\" role=\"img\" aria-labelledby=\"t d\">\n  <title id=\"t\">Mầm Khoa Học – Logo<\/title>\n  <desc id=\"d\">Kính lúp chứa nguyên tử với hạt nhân lục giác, mầm xanh mọc từ vành kính: đại diện Vật lí, Hóa học, Sinh học.<\/desc>\n  <defs>\n    <radialGradient id=\"lens\" cx=\"40%\" cy=\"35%\" r=\"70%\">\n      <stop offset=\"0\" stop-color=\"#FFFFFF\"/>\n      <stop offset=\"1\" stop-color=\"#EEF2FF\"/>\n    <\/radialGradient>\n  <\/defs>\n\n  <!-- ICON -->\n  <g id=\"icon\">\n    <!-- Sinh học: mầm xanh mọc từ vành kính -->\n    <path d=\"M90 50 C90 42 91 35 92 28\" fill=\"none\" stroke=\"#15803D\" stroke-width=\"5\" stroke-linecap=\"round\"/>\n    <path d=\"M92 30 C100 11 121 7 133 13 C125 30 107 37 92 30 Z\" fill=\"#22C55E\"/>\n    <path d=\"M90 37 C80 23 63 20 52 26 C60 40 78 45 90 37 Z\" fill=\"#65A30D\"/>\n\n    <!-- Tay cầm kính lúp -->\n    <line x1=\"133\" y1=\"148\" x2=\"166\" y2=\"181\" stroke=\"#312E81\" stroke-width=\"15\" stroke-linecap=\"round\"/>\n\n    <!-- Mặt kính lúp -->\n    <circle cx=\"90\" cy=\"105\" r=\"56\" fill=\"url(#lens)\" stroke=\"#4F46E5\" stroke-width=\"10\"/>\n\n    <!-- Vật lí: quỹ đạo nguyên tử -->\n    <g fill=\"none\" stroke=\"#0EA5E9\" stroke-width=\"3.5\">\n      <ellipse cx=\"90\" cy=\"105\" rx=\"38\" ry=\"14\"/>\n      <ellipse cx=\"90\" cy=\"105\" rx=\"38\" ry=\"14\" transform=\"rotate(60 90 105)\"/>\n      <ellipse cx=\"90\" cy=\"105\" rx=\"38\" ry=\"14\" transform=\"rotate(-60 90 105)\"/>\n    <\/g>\n    <circle cx=\"128\" cy=\"105\" r=\"4.5\" fill=\"#0EA5E9\"/>\n    <circle cx=\"71\" cy=\"72\" r=\"4.5\" fill=\"#0EA5E9\"/>\n\n    <!-- Hóa học: hạt nhân hình vòng lục giác (benzene) -->\n    <polygon points=\"90,94 99.5,99.5 99.5,110.5 90,116 80.5,110.5 80.5,99.5\" fill=\"#C026D3\"/>\n    <circle cx=\"90\" cy=\"105\" r=\"4\" fill=\"#FFFFFF\"/>\n  <\/g>\n\n  <!-- WORDMARK -->\n  <text x=\"196\" y=\"108\" font-family=\"'Be Vietnam Pro','Nunito','Segoe UI',Arial,sans-serif\" font-size=\"54\" font-weight=\"800\" letter-spacing=\"-0.5\">\n    <tspan fill=\"#15803D\">Mầm<\/tspan><tspan fill=\"#312E81\" dx=\"14\">Khoa Học<\/tspan>\n  <\/text>\n  <text x=\"198\" y=\"144\" font-family=\"'Be Vietnam Pro','Nunito','Segoe UI',Arial,sans-serif\" font-size=\"19\" font-weight=\"500\" fill=\"#475569\" letter-spacing=\"0.3\">Soi lỗ hổng · Vun mầm tri thức<\/text>\n\n  <!-- 3 chấm màu phân môn -->\n  <g>\n    <circle cx=\"204\" cy=\"166\" r=\"5\" fill=\"#0EA5E9\"/>\n    <circle cx=\"220\" cy=\"166\" r=\"5\" fill=\"#C026D3\"/>\n    <circle cx=\"236\" cy=\"166\" r=\"5\" fill=\"#22C55E\"/>\n  <\/g>\n<\/svg>\n";</script>
+<script>window.MKH_GRADES = [6,7,8,9]; window.MKH_GRADE_INFO = {"6":{"q":1224,"l":55,"seq":true},"7":{"q":1440,"l":42,"seq":true},"8":{"q":1440,"l":47,"seq":false},"9":{"q":1440,"l":51,"seq":false}}; window.MKH_VERSION = "mx8q2o3t"; window.MKH_LOGO = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 610 190\" style=\"width:100%;height:auto;max-width:420px\" role=\"img\" aria-labelledby=\"t d\">\n  <title id=\"t\">Mầm Khoa Học – Logo<\/title>\n  <desc id=\"d\">Kính lúp chứa nguyên tử với hạt nhân lục giác, mầm xanh mọc từ vành kính: đại diện Vật lí, Hóa học, Sinh học.<\/desc>\n  <defs>\n    <radialGradient id=\"lens\" cx=\"40%\" cy=\"35%\" r=\"70%\">\n      <stop offset=\"0\" stop-color=\"#FFFFFF\"/>\n      <stop offset=\"1\" stop-color=\"#EEF2FF\"/>\n    <\/radialGradient>\n  <\/defs>\n\n  <!-- ICON -->\n  <g id=\"icon\">\n    <!-- Sinh học: mầm xanh mọc từ vành kính -->\n    <path d=\"M90 50 C90 42 91 35 92 28\" fill=\"none\" stroke=\"#15803D\" stroke-width=\"5\" stroke-linecap=\"round\"/>\n    <path d=\"M92 30 C100 11 121 7 133 13 C125 30 107 37 92 30 Z\" fill=\"#22C55E\"/>\n    <path d=\"M90 37 C80 23 63 20 52 26 C60 40 78 45 90 37 Z\" fill=\"#65A30D\"/>\n\n    <!-- Tay cầm kính lúp -->\n    <line x1=\"133\" y1=\"148\" x2=\"166\" y2=\"181\" stroke=\"#312E81\" stroke-width=\"15\" stroke-linecap=\"round\"/>\n\n    <!-- Mặt kính lúp -->\n    <circle cx=\"90\" cy=\"105\" r=\"56\" fill=\"url(#lens)\" stroke=\"#4F46E5\" stroke-width=\"10\"/>\n\n    <!-- Vật lí: quỹ đạo nguyên tử -->\n    <g fill=\"none\" stroke=\"#0EA5E9\" stroke-width=\"3.5\">\n      <ellipse cx=\"90\" cy=\"105\" rx=\"38\" ry=\"14\"/>\n      <ellipse cx=\"90\" cy=\"105\" rx=\"38\" ry=\"14\" transform=\"rotate(60 90 105)\"/>\n      <ellipse cx=\"90\" cy=\"105\" rx=\"38\" ry=\"14\" transform=\"rotate(-60 90 105)\"/>\n    <\/g>\n    <circle cx=\"128\" cy=\"105\" r=\"4.5\" fill=\"#0EA5E9\"/>\n    <circle cx=\"71\" cy=\"72\" r=\"4.5\" fill=\"#0EA5E9\"/>\n\n    <!-- Hóa học: hạt nhân hình vòng lục giác (benzene) -->\n    <polygon points=\"90,94 99.5,99.5 99.5,110.5 90,116 80.5,110.5 80.5,99.5\" fill=\"#C026D3\"/>\n    <circle cx=\"90\" cy=\"105\" r=\"4\" fill=\"#FFFFFF\"/>\n  <\/g>\n\n  <!-- WORDMARK -->\n  <text x=\"196\" y=\"108\" font-family=\"'Be Vietnam Pro','Nunito','Segoe UI',Arial,sans-serif\" font-size=\"54\" font-weight=\"800\" letter-spacing=\"-0.5\">\n    <tspan fill=\"#15803D\">Mầm<\/tspan><tspan fill=\"#312E81\" dx=\"14\">Khoa Học<\/tspan>\n  <\/text>\n  <text x=\"198\" y=\"144\" font-family=\"'Be Vietnam Pro','Nunito','Segoe UI',Arial,sans-serif\" font-size=\"19\" font-weight=\"500\" fill=\"#475569\" letter-spacing=\"0.3\">Soi lỗ hổng · Vun mầm tri thức<\/text>\n\n  <!-- 3 chấm màu phân môn -->\n  <g>\n    <circle cx=\"204\" cy=\"166\" r=\"5\" fill=\"#0EA5E9\"/>\n    <circle cx=\"220\" cy=\"166\" r=\"5\" fill=\"#C026D3\"/>\n    <circle cx=\"236\" cy=\"166\" r=\"5\" fill=\"#22C55E\"/>\n  <\/g>\n<\/svg>\n";</script>
 
 <script>
 (function () {
@@ -367,10 +385,112 @@ const S = {
   set(k, v) { mem[k] = v; store.set(k, v); },
   del(k) { delete mem[k]; store.del(k); }
 };
+/* ---------- Công thức ----------
+   Bình thường MathJax (tải từ máy chủ ngoài) vẽ công thức. Máy học sinh không tải được (mạng yếu, wifi trường chặn,
+   trình duyệt tiết kiệm dữ liệu, mở trong Zalo/Facebook, mất mạng) thì sau 4 giây web tự đổi công thức sang dạng chữ dễ đọc;
+   khi MathJax tải xong muộn thì trả lại và vẽ đẹp như thường. */
+const mjReady = () => !!(window.MathJax && MathJax.typesetPromise && MathJax.startup && MathJax.startup.document);
 function typeset(el) {
-  const go = () => { try { if (MathJax.typesetClear) MathJax.typesetClear([el]); MathJax.typesetPromise([el]).catch(() => { }); } catch (e) { } };
-  if (window.MathJax && MathJax.typesetPromise) { if (MathJax.startup && MathJax.startup.promise) MathJax.startup.promise.then(go); else go(); }
-  else { let n = 0; const t = setInterval(() => { if (window.MathJax && MathJax.typesetPromise) { clearInterval(t); typeset(el); } else if (++n > 60) clearInterval(t); }, 250); }
+  if (!el) return;
+  const go = () => { try { unTex(el); if (MathJax.typesetClear) MathJax.typesetClear([el]); MathJax.typesetPromise([el]).catch(() => texFallback(el)); } catch (e) { texFallback(el); } };
+  if (mjReady()) { MathJax.startup.promise.then(go); return; }
+  if (window.__mjFail) { texFallback(el); return; }
+  setTimeout(() => { if (!mjReady() && el.isConnected) texFallback(el); }, 4000);
+}
+document.addEventListener("mj-ready", () => { const a = document.getElementById("app"); if (a) typeset(a); });
+document.addEventListener("mj-fail", () => { const a = document.getElementById("app"); if (a) texFallback(a); });
+const SYM = { cdot: "·", times: "×", div: "÷", approx: "≈", neq: "≠", ne: "≠", le: "≤", leq: "≤", ge: "≥", geq: "≥", pm: "±", circ: "°", degree: "°",
+  Rightarrow: "⇒", Leftrightarrow: "⇔", rightarrow: "→", to: "→", leftarrow: "←", longrightarrow: "⟶", downarrow: "↓", uparrow: "↑", infty: "∞",
+  Delta: "Δ", delta: "δ", Omega: "Ω", omega: "ω", rho: "ρ", alpha: "α", beta: "β", gamma: "γ", lambda: "λ", mu: "μ", pi: "π", theta: "θ", phi: "φ", varphi: "φ",
+  sigma: "σ", Sigma: "Σ", sum: "Σ", tau: "τ", eta: "η", epsilon: "ε", varepsilon: "ε", wp: "℘", ell: "ℓ", ldots: "…", cdots: "⋯", propto: "∝", sim: "~",
+  equiv: "≡", perp: "⊥", parallel: "∥", angle: "∠", triangle: "△", quad: " ", qquad: "  ", ",": " ", ";": " ", ":": " ", "!": "",
+  "%": "%", "{": "{", "}": "}", "_": "_", "#": "#", "&": "&", " ": " " };
+const OPN = ["sin", "cos", "tan", "cot", "log", "ln", "max", "min", "lim"];
+const SCR = { P: "𝒫", A: "𝒜", F: "ℱ", E: "ℰ", W: "𝒲", Q: "𝒬", R: "ℛ" };
+/** Đổi một đoạn TeX thành HTML đơn giản (phân số chồng, mũ, chỉ số, ký hiệu). */
+function texToHTML(src) {
+  let i = 0;
+  const peek = () => src[i];
+  const group = () => { // đọc {…} hoặc 1 ký hiệu
+    while (src[i] === " ") i++;
+    if (src[i] === "{") { i++; const h = seq("}"); i++; return h; }
+    if (src[i] === "\\") return cmd();
+    return src[i] != null ? esc(src[i++]) : "";
+  };
+  const raw = () => { while (src[i] === " ") i++; if (src[i] !== "{") return src[i++] || ""; let d = 1, j = ++i; while (i < src.length && d) { if (src[i] === "{") d++; else if (src[i] === "}") d--; i++; } return src.slice(j, i - 1); };
+  const cmd = () => {
+    i++; let m = /^[A-Za-z]+/.exec(src.slice(i)); const name = m ? m[0] : src[i]; i += name.length;
+    if (["frac", "dfrac", "tfrac"].includes(name)) { const a = group(), b = group(); return `<span class="tf"><span class="tn">${a}</span><span class="td">${b}</span></span>`; }
+    if (name === "sqrt") return `√<span class="ov">${group()}</span>`;
+    if (["text", "mathrm", "textrm", "operatorname", "textit"].includes(name)) return esc(raw());
+    if (name === "mathbf" || name === "textbf") return `<b>${group()}</b>`;
+    if (name === "mathscr" || name === "mathcal") { const r = raw(); return SCR[r] || esc(r); }
+    if (name === "overline" || name === "bar") return `<span class="ov">${group()}</span>`;
+    if (name === "widehat" || name === "hat") return "∠" + group();
+    if (name === "vec" || name === "overrightarrow") return group() + "⃗";
+    if (name === "ce") return chem(raw());
+    if (name === "xrightarrow") { const l = group(); return `<span class="xa"><small>${l}</small>⟶</span>`; }
+    if (name === "left" || name === "right") { const c = src[i] === "\\" ? (i++, src[i++]) : src[i++]; return c === "." ? "" : esc(c); }
+    if (OPN.includes(name)) return name + " ";
+    if (name in SYM) return SYM[name];
+    return esc(name);
+  };
+  const seq = stop => {
+    let h = "";
+    while (i < src.length && src[i] !== stop) {
+      const c = src[i];
+      if (c === "\\") h += cmd();
+      else if (c === "{") { i++; h += seq("}"); i++; }
+      else if (c === "^") { i++; while (src[i] === " ") i++; if (src.startsWith("\\circ", i)) { i += 5; h += "°"; } else if (src.startsWith("{\\circ}", i)) { i += 7; h += "°"; } else h += `<sup>${group()}</sup>`; }
+      else if (c === "_") { i++; h += `<sub>${group()}</sub>`; }
+      else if (c === "~") { i++; h += " "; }
+      else { h += esc(c); i++; }
+    }
+    return h;
+  };
+  return seq(null);
+}
+/** \ce{…}: H2O → H₂O, Mg^2+ → Mg²⁺, -> → →, ->[t^{o}] → mũi tên có điều kiện, v → ↓ (kết tủa), ^ → ↑ (khí) */
+function chem(s) {
+  let h = "", i = 0;
+  const arrow = sym => { let lab = ""; if (s[i] === "[") { const j = s.indexOf("]", i); lab = s.slice(i + 1, j); i = j + 1; } return lab ? `<span class="xa"><small>${texToHTML(lab)}</small>${sym}</span>` : ` ${sym} `; };
+  while (i < s.length) {
+    const c = s[i], prev = s[i - 1] || " ";
+    if (s.startsWith("<=>", i)) { i += 3; h += arrow("⇌"); continue; }
+    if (s.startsWith("->", i)) { i += 2; h += arrow("→"); continue; }
+    if (s.startsWith("<-", i)) { i += 2; h += arrow("←"); continue; }
+    if ((c === "v" || c === "^") && prev === " " && (s[i + 1] === " " || s[i + 1] == null)) { i++; h += c === "v" ? "↓" : "↑"; continue; }
+    if (c === "^") { i++; let t; if (s[i] === "{") { const j = s.indexOf("}", i); t = s.slice(i + 1, j); i = j + 1; } else { t = /^[0-9]*[+-]?/.exec(s.slice(i))[0] || s[i]; i += t.length; } h += `<sup>${esc(t.replace("-", "−"))}</sup>`; continue; }
+    if (c === "_") { i++; let t; if (s[i] === "{") { const j = s.indexOf("}", i); t = s.slice(i + 1, j); i = j + 1; } else t = s[i++]; h += `<sub>${esc(t)}</sub>`; continue; }
+    if (/[0-9]/.test(c) && /[A-Za-z)\]]/.test(prev)) { let t = /^[0-9]+/.exec(s.slice(i))[0]; i += t.length; h += `<sub>${t}</sub>`; continue; }
+    if ((c === "+" || c === "-") && /[A-Za-z0-9)]/.test(prev) && (s[i + 1] == null || s[i + 1] === " ")) { i++; h += `<sup>${c === "-" ? "−" : "+"}</sup>`; continue; }
+    if (c === "\\") { h += texToHTML(s.slice(i, (/^\\[A-Za-z]+/.exec(s.slice(i)) || ["\\"])[0].length + i)); i += ((/^\\[A-Za-z]+/.exec(s.slice(i)) || ["\\"])[0].length); continue; }
+    h += esc(c); i++;
+  }
+  return h;
+}
+/** Thay các đoạn $…$ và \[…\] trong el bằng dạng chữ (giữ TeX gốc để trả lại khi MathJax tải xong). */
+function texFallback(el) {
+  if (!el || mjReady()) return;
+  const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentNode.closest && n.parentNode.closest(".tx,script,style,svg,textarea,mjx-container,input") ? NodeFilter.FILTER_REJECT : /\$|\\\[/.test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP });
+  const nodes = []; while (w.nextNode()) nodes.push(w.currentNode);
+  nodes.forEach(n => {
+    const t = n.nodeValue, re = /\\\[([\s\S]+?)\\\]|\$([^$]+)\$/g; let m, last = 0; const f = document.createDocumentFragment();
+    while ((m = re.exec(t))) {
+      if (m.index > last) f.appendChild(document.createTextNode(t.slice(last, m.index)));
+      const sp = document.createElement("span"); sp.className = "tx" + (m[1] != null ? " disp" : ""); sp.dataset.tex = m[0];
+      try { sp.innerHTML = texToHTML(m[1] != null ? m[1] : m[2]); } catch (e) { sp.textContent = m[1] || m[2]; }
+      f.appendChild(sp); last = re.lastIndex;
+    }
+    if (last === 0) return;
+    if (last < t.length) f.appendChild(document.createTextNode(t.slice(last)));
+    n.parentNode.replaceChild(f, n);
+  });
+}
+/** Trả lại TeX gốc (khi MathJax đã sẵn sàng) để MathJax vẽ. */
+function unTex(el) {
+  const ps = new Set(); el.querySelectorAll(".tx").forEach(sp => { ps.add(sp.parentNode); sp.replaceWith(document.createTextNode(sp.dataset.tex)); });
+  ps.forEach(p => p.normalize());
 }
 function toast(msg) { const t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status"); t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 1600); }
 function download(name, text, type) {
