@@ -24,7 +24,10 @@
    Để trống "" thì web vẫn chạy, nhưng chỉ lưu kết quả trên máy học sinh.
    ===================================================================== */
 window.MKH_CONFIG = {
-  API_URL: "https://script.google.com/macros/s/AKfycbz5yEVA7JYMJ2pIJFPDkwpHuMwWxEm1BkVb_7eT5fI13k3r0WtnWZ1C3vjeXZGVVglVZw/exec"
+  API_URL: "https://script.google.com/macros/s/AKfycbz5yEVA7JYMJ2pIJFPDkwpHuMwWxEm1BkVb_7eT5fI13k3r0WtnWZ1C3vjeXZGVVglVZw/exec",
+  // Đường link "Ứng dụng web" của Apps Script XẾP HẠNG THÁCH ĐẤU (tệp apps-script/XepHang.gs, dự án riêng).
+  // Để trống "" thì thách đấu chỉ so bằng mã kết quả, không có bảng xếp hạng chung và leo rank.
+  RANK_URL: "https://script.google.com/macros/s/AKfycbySJvCeB8rrtyKrZI0EoPCVUp7PprgmBp8xGhPUatKKTlhT1J3JcIweCjS_d63moxgC/exec"
 };
 </script>
 <style>
@@ -753,16 +756,16 @@ function startExam(opt) {
   const items = opt.items || planItems(qids);
   const now = Date.now();
   const ex = { id: uid(), grade: CUR, sessionId: opt.sessionId || uid(), name: u.name, cls: u.cls, school: u.school || "", year: u.year || schoolYearOf(), ms: opt.ms, mode: opt.mode, type: opt.type, set,
-    qids, items, challenge: opt.challenge || "", chOwner: !!opt.chOwner, chPost: opt.chPost || "", ans: {}, flags: {}, cur: 0, start: now, deadline: now + M.min * 60000, strikes: 0, vtimes: [] };
+    qids, items, challenge: opt.challenge || "", chOwner: !!opt.chOwner, ans: {}, flags: {}, cur: 0, start: now, deadline: now + M.min * 60000, strikes: 0, vtimes: [] };
   S.set("exam", ex);
-  if (opt.type === "pre") S.set("flow", { grade: CUR, sessionId: ex.sessionId, ms: ex.ms, mode: ex.mode, preId: null, postId: null, read: {} });
+  if (opt.type === "pre" && !opt.challenge) S.set("flow", { grade: CUR, sessionId: ex.sessionId, ms: ex.ms, mode: ex.mode, preId: null, postId: null, read: {} });
   location.hash = "#lam-bai"; route();
 }
 function grade(ex, status) {
   const items = itemsOf(ex);
   const a = { id: ex.id, grade: ex.grade || 9, sessionId: ex.sessionId, ts: Date.now(), name: ex.name, cls: ex.cls, school: ex.school || "", year: ex.year || schoolYearOf(), ms: ex.ms, mode: ex.mode, type: ex.type, set: ex.set,
     qids: ex.qids, items, ans: ex.ans, total: ex.qids.length, correct: 0, score: 0, sub: {}, tags: {}, lessons: {}, weakTags: [], weakLessons: [], pts: [],
-    violations: ex.strikes, vtimes: ex.vtimes, status, durationSec: Math.round((Math.min(Date.now(), ex.deadline) - ex.start) / 1000), challenge: ex.challenge || "", chOwner: !!ex.chOwner, chPost: ex.chPost || "" };
+    violations: ex.strikes, vtimes: ex.vtimes, status, durationSec: Math.round((Math.min(Date.now(), ex.deadline) - ex.start) / 1000), challenge: ex.challenge || "", chOwner: !!ex.chOwner };
   ex.qids.forEach((id, i) => {
     const q = byId[id], r = scoreItem(items[i], id, ex.ans[i]);
     a.pts[i] = r.pts; a.correct += r.pts;
@@ -789,7 +792,7 @@ function finish(status) {
   S.del("exam");
   const f = S.get("flow", null);
   if (f && f.sessionId === a.sessionId && status !== "Đình chỉ") { if (a.type === "pre") f.preId = a.id; else f.postId = a.id; S.set("flow", f); }
-  report(a);
+  report(a); chReport(a);
   $("#layer").innerHTML = "";
   location.hash = "#ket-qua/" + a.id; route();
 }
@@ -1111,7 +1114,7 @@ function tagTable(a) {
 }
 function headCard(a) {
   return `<div class="card"><div class="row" style="justify-content:space-between;align-items:flex-start">
-    <div><p class="sub" style="margin:0">Khối ${a.grade || 9} · ${esc(typeLabel(a.type))} · ${esc(MSL[a.ms].label)} · ${esc(modeLabel(a.mode))} · Mã đề #0${a.set}</p>
+    <div><p class="sub" style="margin:0">Khối ${a.grade || 9} · ${esc(a.challenge ? "Thách đấu " + a.challenge : typeLabel(a.type))} · ${esc(MSL[a.ms].label)} · ${esc(modeLabel(a.mode))} · Mã đề #0${a.set}</p>
     <h1 style="margin:6px 0">${esc(a.name)} <span style="color:var(--mute);font-weight:500;font-size:.6em">Lớp ${esc(a.cls)}</span></h1>
     ${a.school ? `<p class="note" style="margin:0">${esc(a.school)} · Năm học ${esc(a.year || "")}</p>` : ""}
     <p class="note" style="margin:0">Nộp lúc ${dt(a.ts)} · Thời gian làm ${Math.floor(a.durationSec / 60)} phút ${a.durationSec % 60} giây · Rời màn hình ${a.violations}/3 ·
@@ -1138,12 +1141,12 @@ function viewResult(id) {
   const pre = a.type === "post" ? S.get("hist", []).filter(x => x.sessionId === a.sessionId && x.type === "pre" && VALID.includes(x.status)).pop() : null;
   const weak = a.weakTags;
   page(`${headCard(a)}
-    ${a.challenge || a.chPost ? chResultCard(a) : ""}
+    ${a.challenge ? chResultCard(a) : ""}
     ${a.type === "post" && pre ? `<div class="card" style="margin-top:14px;border-color:var(--ok);background:var(--ok-l)"><b>So với bài kiểm tra đầu:</b> ${num(pre.score)} → ${num(a.score)} điểm
       (${a.score - pre.score >= 0 ? "+" : ""}${num(a.score - pre.score)}). <a class="btn ok" href="#so-sanh/${a.sessionId}" style="margin-left:8px">Xem bảng so sánh</a></div>` : ""}
     <div class="grid g2" style="margin-top:14px">
     <div class="card" style="border-color:${weak.length ? "var(--gap)" : "var(--ok)"}"><h3 style="margin-top:0">Chẩn đoán</h3>${weak.length ? `<p>Em còn <b>${weak.length} mạch kiến thức hổng</b> (đúng dưới 60%):</p><ul>${weak.map(k => `<li>${esc(tagById[k].name)}</li>`).join("")}</ul>` : `<p>Em đạt từ 60% trở lên ở mọi mạch kiến thức. Rất tốt!</p>`}
-      ${isFlowPre ? (weak.length ? `<a class="btn pri" href="#hoc-bu">Bước 3: Học bù →</a>` : `<button class="btn pri gopost2">Bước 4: Làm bài kiểm tra lại →</button>`) : ""}</div>
+      ${a.challenge && !isFlowPre && weak.length ? `<button class="btn pri selfrev" type="button">Tự ôn tập phần hổng →</button><p class="note" style="margin-bottom:0">Chế độ tự học: học bù đúng phần hổng rồi làm bài kiểm tra lại. Không tính vào thách đấu.</p>` : ""}${isFlowPre ? (weak.length ? `<a class="btn pri" href="#hoc-bu">Bước 3: Học bù →</a>` : `<button class="btn pri gopost2">Bước 4: Làm bài kiểm tra lại →</button>`) : ""}</div>
     <div class="card"><h3 style="margin-top:0">Điểm từng phân môn (thang 10)</h3>${subBars(a)}</div></div>
     <details class="card more" style="margin-top:14px"><summary>Chi tiết theo mạch kiến thức và từng bài học</summary>${tagTable(a)}</details>
     <h2>Xem lại bài làm</h2><div class="row no-print" style="margin-bottom:10px"><button class="btn" id="onlyw" aria-pressed="true">Xem tất cả các câu</button>
@@ -1158,7 +1161,7 @@ function viewResult(id) {
   $$(".gopost2").forEach(b => b.onclick = () => rulesDialog(() => startExam(Object.assign({ ms: a.ms, mode: a.mode, type: "post", set: a.set, sessionId: a.sessionId }, postPlan(a))), "Sẵn sàng làm bài kiểm tra lại?"));
   const filt = on => { $("#onlyw").setAttribute("aria-pressed", on); $("#onlyw").textContent = on ? "Xem tất cả các câu" : "Chỉ hiện câu sai"; let shown = 0; $$("#rv details").forEach(d => { d.hidden = on && d.dataset.ok === "true"; if (!d.hidden) shown++; }); $("#allok").hidden = !(on && !shown); };
   filt(true); $("#onlyw").onclick = () => filt($("#onlyw").getAttribute("aria-pressed") !== "true");
-  if (a.challenge || a.chPost) chResultWire(a);
+  if (a.challenge) chResultWire(a);
   $("#prt").onclick = () => window.print();
   $("#csv").onclick = () => { const its = itemsOf(a); download(`ket-qua-${a.cls}-${a.ms}-${a.mode}-${a.type}.csv`, csv([["Câu", "Dạng", "Mã câu", "Phân môn", "Bài", "Mức độ", "TAG", "Em trả lời", "Đáp án", "Điểm câu"],
     ...a.qids.map((id, i) => { const q = byId[id], it = its[i]; return [i + 1, it.t, id, SJ[q.subject], q.lesson, LV[q.level], q.tag, ansText(it, q, a.ans[i]), keyText(it, q), num(a.pts ? a.pts[i] : scoreItem(it, id, a.ans[i]).pts)]; })])); };
@@ -1222,20 +1225,19 @@ const chLink = code => location.origin + location.pathname + "?thachdau=" + code
 const chTime = sec => `${Math.floor(sec / 60)} phút ${sec % 60} giây`;
 const chDesc = c => `Khối ${c.g} · ${MSL[c.ms].label} · ${modeLabel(c.mode)}`;
 const chSig = body => chChars(hash32(body + "|mamkhoahoc"), 2);
-const chOf = a => a.challenge || a.chPost || ""; // bài kiểm tra đầu mang "challenge", bài kiểm tra lại mang "chPost"
 function chResCode(a) {
-  const c = chParse(chOf(a)); if (!c) return "";
+  const c = chParse(a.challenge); if (!c) return "";
   const sc = String(Math.max(0, Math.min(100, Math.round(a.score * 10)))).padStart(3, "0");
   const t = Math.min(99 * 60 + 59, a.durationSec), mmss = String(Math.floor(t / 60)).padStart(2, "0") + String(t % 60).padStart(2, "0");
-  const body = `${a.chPost ? "KL" : "KQ"}-${c.seed}${c.ver}-${sc}-${mmss}`;
+  const body = `KQ-${c.seed}${c.ver}-${sc}-${mmss}`;
   return body + "-" + chSig(body);
 }
 function chResParse(str) {
-  const m = String(str || "").toUpperCase().replace(/\s+/g, "").match(/(KQ|KL)-?([A-Z2-9]{6})-?(\d{3})-?(\d{2})(\d{2})-?([A-Z2-9]{2})/);
+  const m = String(str || "").toUpperCase().replace(/\s+/g, "").match(/KQ-?([A-Z2-9]{6})-?(\d{3})-?(\d{2})(\d{2})-?([A-Z2-9]{2})/);
   if (!m) return null;
-  const body = `${m[1]}-${m[2]}-${m[3]}-${m[4]}${m[5]}`;
-  if (chSig(body) !== m[6] || +m[3] > 100 || +m[5] > 59) return { bad: true };
-  return { post: m[1] === "KL", key: m[2], score: +m[3] / 10, sec: +m[4] * 60 + +m[5], code: body + "-" + m[6] };
+  const body = `KQ-${m[1]}-${m[2]}-${m[3]}${m[4]}`;
+  if (chSig(body) !== m[5] || +m[2] > 100 || +m[4] > 59) return { bad: true };
+  return { key: m[1], score: +m[2] / 10, sec: +m[3] * 60 + +m[4], code: body + "-" + m[5] };
 }
 async function copyText(t) {
   try { await navigator.clipboard.writeText(t); toast("Đã sao chép."); return; } catch (e) { }
@@ -1245,44 +1247,38 @@ async function copyText(t) {
 }
 function shareText(t, title) { if (navigator.share) navigator.share({ title: title || "Mầm Khoa Học", text: t }).catch(() => { }); else copyText(t); }
 const chMine = code => S.get("hist", []).filter(a => a.challenge === code);
+// Thách đấu chỉ làm 1 lần: cùng họ tên + cùng mã trên máy này thì không làm lại, chỉ xem lại kết quả đã nộp (bạn khác dùng chung máy vẫn làm được)
+const chDone = (code, name) => name ? chMine(code).find(a => noMark(a.name) === noMark(name)) : null;
 const chBest = list => list.slice().sort((x, y) => y.score - x.score || x.sec - y.sec);
-function chBoard(c) { // bảng so tài: bài làm trên máy này + mã kết quả các bạn gửi; mỗi người: bài kiểm tra đầu (thách đấu) và bài kiểm tra lại
-  const key = c.seed + c.ver, fr = (S.get("chfr", {})[key] || []), hist = S.get("hist", []);
-  const rows = hist.filter(a => a.challenge === c.code).map(a => { const p = hist.filter(x => x.chPost === c.code && x.sessionId === a.sessionId && x.status !== "Đình chỉ").pop();
-      return { who: a.name + (a.status === "Đình chỉ" ? " · đình chỉ" : ""), pre: { score: a.score, sec: a.durationSec }, post: p ? { score: p.score, sec: p.durationSec } : null, me: true, id: a.id }; })
-    .concat(fr.map((f, i) => ({ who: f.who, pre: f.score != null ? { score: f.score, sec: f.sec } : null, post: f.post || null, i })));
+function chBoard(c) { // bảng so tài: bài thách đấu làm trên máy này + mã kết quả các bạn gửi
+  const key = c.seed + c.ver, fr = (S.get("chfr", {})[key] || []).filter(f => f.score != null);
+  const rows = chMine(c.code).map(a => ({ who: a.name + (a.status === "Đình chỉ" ? " · đình chỉ" : ""), score: a.score, sec: a.durationSec, me: true, id: a.id }))
+    .concat(fr.map(f => ({ who: f.who, score: f.score, sec: f.sec, code: f.code })));
   if (!rows.length) return `<p class="note" style="margin:0">Chưa có kết quả nào. Làm bài xong, em và các bạn dán mã kết quả vào ô dưới đây để so.</p>`;
-  rows.sort((x, y) => (!!y.pre - !!x.pre) || (x.pre && y.pre ? y.pre.score - x.pre.score || x.pre.sec - y.pre.sec : 0));
-  const cell = r => r ? `<b>${num(r.score, 1)}</b> <span class="note">· ${chTime(r.sec)}</span>` : `<span class="note">–</span>`;
-  return `<div class="scroll"><table><thead><tr><th class="num">Hạng</th><th>Người làm</th><th>Bài kiểm tra đầu</th><th>Bài kiểm tra lại</th><th class="num">Tiến bộ</th><th></th></tr></thead><tbody>
-    ${rows.map((r, k) => `<tr${r.me ? ' style="background:var(--pri-l)"' : ""}><td class="num">${r.pre ? k + 1 : ""}</td><td>${esc(r.who)}</td><td>${cell(r.pre)}</td><td>${cell(r.post)}</td>
-      <td class="num">${r.pre && r.post ? (r.post.score - r.pre.score >= 0 ? "+" : "") + num(r.post.score - r.pre.score, 1) : ""}</td>
-      <td>${r.me ? `<a href="#ket-qua/${r.id}">Xem bài</a>` : `<button class="lnk chdel" type="button" data-i="${r.i}">Xóa</button>`}</td></tr>`).join("")}</tbody></table></div>
-    <p class="note" style="margin-bottom:0">Xếp hạng theo điểm bài kiểm tra đầu (bằng điểm thì ai nhanh hơn đứng trên). Dòng tô màu là bài làm trên máy này. Bảng chỉ lưu trên máy của em.</p>`;
+  return `<div class="scroll"><table><thead><tr><th class="num">Hạng</th><th>Người làm</th><th class="num">Điểm</th><th class="num">Thời gian</th><th></th></tr></thead><tbody>
+    ${chBest(rows).map((r, k) => `<tr${r.me ? ' style="background:var(--pri-l)"' : ""}><td class="num">${k + 1}</td><td>${esc(r.who)}</td><td class="num"><b>${num(r.score, 1)}</b></td><td class="num">${chTime(r.sec)}</td>
+      <td>${r.me ? `<a href="#ket-qua/${r.id}">Xem bài</a>` : `<button class="lnk chdel" type="button" data-code="${esc(r.code)}">Xóa</button>`}</td></tr>`).join("")}</tbody></table></div>
+    <p class="note" style="margin-bottom:0">Xếp theo điểm, bằng điểm thì ai làm nhanh hơn đứng trên. Dòng tô màu là bài làm trên máy này. Bảng chỉ lưu trên máy của em.</p>`;
 }
 function chBoardWire(c, el) {
   const draw = () => { el.querySelector(".chb").innerHTML = chBoard(c); $$(".chdel", el).forEach(b => b.onclick = () => {
-    const all = S.get("chfr", {}), k = c.seed + c.ver; (all[k] || []).splice(+b.dataset.i, 1); S.set("chfr", all); draw(); }); };
+    const all = S.get("chfr", {}), k = c.seed + c.ver; all[k] = (all[k] || []).filter(f => f.code !== b.dataset.code); S.set("chfr", all); draw(); }); };
   draw();
   el.querySelector(".chadd").onsubmit = e => { e.preventDefault();
     const r = chResParse(el.querySelector(".chcode").value), who = el.querySelector(".chwho").value.replace(/\s+/g, " ").trim();
-    if (!r) { toast("Mã kết quả chưa đúng dạng KQ-… hoặc KL-…"); return; }
+    if (!r) { toast("Mã kết quả chưa đúng dạng KQ-…"); return; }
     if (r.bad) { toast("Mã kết quả bị sai hoặc bị sửa, em xin bạn gửi lại nhé."); return; }
     if (r.key !== c.seed + c.ver) { toast("Mã kết quả này thuộc một thách đấu khác."); return; }
     const all = S.get("chfr", {}), k = c.seed + c.ver, list = all[k] = all[k] || [];
-    if (list.some(f => f.code === r.code || (f.post && f.post.code === r.code))) { toast("Mã này đã có trong bảng."); return; }
-    const same = who ? list.find(f => noMark(f.who) === noMark(who) && (r.post ? !f.post : f.score == null)) : null; // ghép 2 bài của cùng một bạn
-    const val = { score: r.score, sec: r.sec, code: r.code };
-    if (same) { if (r.post) same.post = val; else Object.assign(same, val); }
-    else list.push(r.post ? { who: who || "Bạn " + (list.length + 1), post: val } : Object.assign({ who: who || "Bạn " + (list.length + 1) }, val));
-    S.set("chfr", all);
+    if (list.some(f => f.code === r.code)) { toast("Mã này đã có trong bảng."); return; }
+    list.push({ who: who || "Bạn " + (list.filter(f => f.score != null).length + 1), score: r.score, sec: r.sec, code: r.code }); S.set("chfr", all);
     el.querySelector(".chcode").value = ""; el.querySelector(".chwho").value = ""; draw(); toast("Đã thêm vào bảng so tài.");
   };
 }
 const chBoardHTML = () => `<div class="chb"></div>
   <form class="chadd row" style="margin-top:10px;align-items:flex-end" autocomplete="off">
-    <div style="flex:2 1 220px"><label class="f">Mã kết quả của bạn</label><input class="in chcode" maxlength="40" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="KQ-… hoặc KL-…"></div>
-    <div style="flex:1 1 150px"><label class="f">Tên bạn (để ghép 2 bài của cùng một bạn)</label><input class="in chwho" maxlength="40" placeholder="Ví dụ: Lan"></div>
+    <div style="flex:2 1 220px"><label class="f">Mã kết quả của bạn</label><input class="in chcode" maxlength="40" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="KQ-…"></div>
+    <div style="flex:1 1 150px"><label class="f">Tên bạn (tùy chọn)</label><input class="in chwho" maxlength="40" placeholder="Ví dụ: Lan"></div>
     <div><button class="btn" type="submit">Thêm vào bảng</button></div></form>`;
 function chShareBox(c) {
   const link = chLink(c.code), msg = `Mình thách bạn làm đề ${chDesc(c)} trên Mầm Khoa Học! Mã thách đấu: ${c.code}. Mở link để làm đúng đề này: ${link}`;
@@ -1294,7 +1290,8 @@ function chShareBox(c) {
 }
 function viewChallengeHome() {
   const M = MODES[choice.mode] ? choice.mode : Object.keys(MODES).pop();
-  page(`<h1>Thách đấu</h1><p class="sub">Rủ bạn làm cùng một đề: cùng câu hỏi, cùng thứ tự, cùng thời gian. Làm xong gửi mã kết quả cho nhau để so điểm.</p>
+  page(`<h1>Thách đấu</h1><p class="sub">Rủ bạn làm cùng một đề: cùng câu hỏi, cùng thứ tự, cùng thời gian. Làm xong ${RANK ? "xem ngay bảng xếp hạng cả lớp và leo rank" : "gửi mã kết quả cho nhau để so điểm"}.</p>
+  ${rankCardHTML()}
   <div class="grid g2">
   <div class="card" style="border-color:var(--pri)"><h3 style="margin-top:0">Nhận thách đấu</h3><p class="note" style="margin-top:0">Nhập mã bạn gửi (hoặc dán cả đường link).</p>
     <form id="chf" autocomplete="off"><input class="in" id="chin" maxlength="200" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="Ví dụ: K8-GHK1-T-4F9A7C" style="margin-bottom:10px">
@@ -1307,19 +1304,24 @@ function viewChallengeHome() {
     if (!c) { toast("Mã chưa đúng. Mã có dạng K8-GHK1-T-4F9A7C."); $("#chin").focus(); return; }
     location.hash = "#thach-dau/" + c.code; };
   $("#chnew").onclick = () => chCreate(choice.ms, M);
+  rankCardLoad();
 }
 function viewChallenge(raw, fresh) {
   const c = chParse(raw);
   if (!c) { page(`<div class="card"><h1>Mã thách đấu không đúng</h1><p>Mã “${esc(raw)}” không đọc được. Mã đúng có dạng <b>K8-GHK1-T-4F9A7C</b>.</p><a class="btn pri" href="#thach-dau">Nhập lại mã</a></div>`, "Thách đấu"); return; }
   if (c.code !== raw) { location.replace("#thach-dau/" + c.code + (fresh ? "/moi" : "")); return; }
-  const M = MODES[c.mode], u = user(), full = userOK(u), mine = chMine(c.code), sh = chShareBox(c), old = c.ver !== chVer(c.g);
+  const M = MODES[c.mode], u = user(), full = userOK(u), done = full ? chDone(c.code, u.name) : null, sh = chShareBox(c), old = c.ver !== chVer(c.g);
   page(`<h1>${fresh ? "Đã tạo thách đấu" : "Thách đấu"}</h1>
   ${old ? `<div class="card" style="border-color:var(--gap);background:var(--gap-l);margin-bottom:14px"><b>Lưu ý:</b> mã này được tạo trên một phiên bản ngân hàng câu hỏi khác với máy em đang dùng, nên đề có thể <b>không giống hệt</b> đề của bạn. Em và bạn cùng tải lại trang (để có bản mới nhất) rồi tạo mã mới là chắc nhất.</div>` : ""}
   <div class="grid g2">
   <div class="card" style="border-color:var(--pri)"><p class="sub" style="margin:0">${esc(chDesc(c))}</p><p style="margin:4px 0 0"><b>${M.n} câu · ${M.min} phút</b> · đề giống hệt nhau cho mọi người nhập mã này</p>
     ${sh.html}
     ${fresh ? `<p class="note" style="margin-bottom:0">Đề gồm những câu em chưa làm bao giờ. Gửi mã hoặc link qua Zalo, Messenger, hay ghi lên bảng: các bạn mở link (hoặc vào mục Thách đấu, nhập mã) là làm đúng đề này, cùng lúc với em.</p>` : ""}</div>
-  <div class="card"><h3 style="margin-top:0">${mine.length ? "Làm lại đề thách đấu" : "Làm bài"}</h3>
+  ${done ? `<div class="card" style="border-color:var(--ok);background:var(--ok-l)"><h3 style="margin-top:0">Em đã làm thách đấu này</h3>
+    <p style="margin-top:0"><b>${esc(done.name)}</b> nộp lúc ${dt(done.ts)}: <b>${num(done.score, 1)} điểm</b> trong ${chTime(done.durationSec)}${done.status === "Đình chỉ" ? " (bị đình chỉ)" : ""}.</p>
+    <p class="note">Mỗi thách đấu chỉ làm <b>một lần</b> để chốt điểm công bằng. Muốn luyện thêm, em vào chế độ tự học ở trang chủ.</p>
+    <div class="row"><a class="btn pri" href="#ket-qua/${done.id}">Xem lại bài làm và lời giải</a><a class="btn" href="#bat-dau">Chế độ tự học</a></div>
+    <p class="note" style="margin-bottom:0">Không phải ${esc(done.name)}? <a href="#bat-dau">Đổi người làm</a></p></div>` : `<div class="card"><h3 style="margin-top:0">Làm bài</h3>
     ${full ? `<p style="margin-top:0">Người làm: <b>${esc(u.name)}</b> – lớp ${esc(u.cls)} · ${esc(u.school)} <a href="#bat-dau">(sửa)</a></p>`
       : `<p class="note" style="margin-top:0;color:var(--gap-t)">Em nhập thông tin trước khi làm bài nhé.</p>
       <form id="chu" class="grid g2" autocomplete="on">
@@ -1327,49 +1329,179 @@ function viewChallenge(raw, fresh) {
       <div><label class="f" for="ccl">Lớp</label><input class="in" id="ccl" maxlength="12" autocapitalize="characters" autocorrect="off" placeholder="Ví dụ: ${c.g}.1" value="${esc(u ? u.cls : "")}"></div>
       <div><label class="f" for="csc">Trường</label><input class="in" id="csc" maxlength="80" autocorrect="off" placeholder="Ví dụ: THCS A" value="${esc(u && u.school ? u.school : "")}"></div>
       <div><label class="f" for="cyr">Năm học</label><select class="in" id="cyr">${yearOptions().map(y => `<option ${y === (u && u.year ? u.year : schoolYearOf()) ? "selected" : ""}>${y}</option>`).join("")}</select></div></form>`}
-    <p class="note">Vẫn tính giờ, vẫn giám sát rời màn hình như bài kiểm tra thường. Kết quả cũng được gửi cho thầy cô và mở ra phần học bù như mọi bài.</p>
-    <button class="btn pri" id="chgo" style="min-width:220px">${mine.length ? "Làm lại đề này" : "Nhận thách đấu – vào làm bài"}</button></div></div>
-  <div class="card" style="margin-top:14px" id="chbw"><h3 style="margin-top:0">Bảng so tài</h3>${chBoardHTML()}</div>`, "Thách đấu " + c.code);
+    <p class="note">Chỉ làm <b>một lần</b>. Vẫn tính giờ và giám sát rời màn hình như bài thường; kết quả cũng được gửi cho thầy cô. Nộp bài xong em xem được lời giải và phần còn hổng.</p>
+    <button class="btn pri" id="chgo" style="min-width:220px">Nhận thách đấu – vào làm bài</button></div>`}</div>
+  <div class="card" style="margin-top:14px" id="chbw">${RANK ? `<div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">Bảng xếp hạng cả lớp</h3><button class="btn" type="button" id="srvr">Tải lại</button></div>
+    <div id="srvb" style="margin-top:10px"></div>
+    <details style="margin-top:12px"><summary>Không có mạng? So bằng mã kết quả</summary><div style="margin-top:10px">${chBoardHTML()}</div></details>` : `<h3 style="margin-top:0">Bảng so tài</h3>${chBoardHTML()}`}</div>
+  <div class="card" style="margin-top:14px" id="chst" hidden></div>`, "Thách đấu " + c.code);
   $("#cpcode").onclick = () => copyText(c.code); $("#cplink").onclick = () => copyText(chLink(c.code)); $("#shch").onclick = () => shareText(sh.msg, "Thách đấu Mầm Khoa Học");
   chBoardWire(c, $("#chbw"));
-  $("#chgo").onclick = () => {
+  if (RANK) { $("#srvr").onclick = () => srvBoardLoad(c); srvBoardLoad(c); }
+  if ($("#chgo")) $("#chgo").onclick = () => {
     if (!full) { const name = $("#cnm").value.replace(/\s+/g, " ").trim(), cls = normClass($("#ccl").value), school = $("#csc").value.replace(/\s+/g, " ").trim(), year = $("#cyr").value;
       if (name.length < 2 || !cls || school.length < 3) { toast("Em hãy nhập đủ họ tên, lớp, trường và năm học."); $("#cnm").focus(); return; }
       S.set("user", { name, cls, school, year }); }
     if (S.get("exam", null)) { toast("Em còn một bài chưa nộp."); return; }
+    if (chDone(c.code, user().name)) { toast("Em đã làm thách đấu này rồi."); viewChallenge(raw, fresh); return; }
     rulesDialog(() => { const b = chBuild(c); startExam({ ms: c.ms, mode: c.mode, type: "pre", set: b.set, qids: b.qids, items: b.items, challenge: c.code, chOwner: S.get("chown", []).includes(chOwnKey(c.code)) }); }, "Sẵn sàng nhận thách đấu?");
   };
 }
 function chResultCard(a) {
-  const c = chParse(chOf(a)); if (!c) return "";
+  const c = chParse(a.challenge); if (!c) return "";
   const rc = chResCode(a);
-  if (a.chPost) return `<div class="card no-print" style="margin-top:14px;border-color:var(--pri);background:var(--pri-l)" id="chres"><div class="row" style="justify-content:space-between;align-items:center">
-    <div style="flex:1 1 280px"><h3 style="margin:0 0 4px">Thách đấu ${esc(c.code)} · Bài kiểm tra lại</h3>
-    <p class="note" style="margin:0">Gửi mã này cho bạn để so cả bài kiểm tra lại và mức tiến bộ.</p>
-    <div style="font-size:22px;font-weight:800;letter-spacing:1px;color:var(--pri-d);margin-top:6px;word-break:break-all">${esc(rc)}</div></div>
-    <div class="row"><button class="btn" type="button" id="cprc">Sao chép mã kết quả</button><button class="btn pri" type="button" id="shrc">Gửi kết quả</button>
-    <a class="btn" href="#thach-dau/${c.code}">Bảng so tài</a></div></div></div>`;
   if (a.chOwner) return `<div class="card no-print" style="margin-top:14px;border-color:var(--pri);background:var(--pri-l)" id="chres">
     <h3 style="margin:0 0 4px">Thách đấu do em tạo</h3><p class="note" style="margin:0">Em được ${num(a.score, 1)} điểm trong ${chTime(a.durationSec)}. Gửi mã kết quả cho các bạn, hoặc mời thêm bạn làm đề này.</p>
     <div style="font-size:clamp(24px,6vw,34px);font-weight:800;letter-spacing:2px;color:var(--pri-d);margin:8px 0;word-break:break-all">${esc(c.code)}</div>
     <div class="note" style="margin-bottom:8px">Mã kết quả của em: <b>${esc(rc)}</b></div>
     <div class="row"><button class="btn pri" type="button" id="shrc">Gửi thách đấu cho bạn</button><button class="btn" type="button" id="cpcode">Sao chép mã</button><button class="btn" type="button" id="cplink">Sao chép link</button>
-    <a class="btn" href="#thach-dau/${c.code}">Bảng so tài</a></div></div>`;
+    <a class="btn" href="#thach-dau/${c.code}">${RANK ? "Bảng xếp hạng cả lớp" : "Bảng so tài"}</a></div>${RANK ? `<p class="note" style="margin:8px 0 0">Điểm rank của trận này được cộng sau khi kết quả gửi lên máy chủ; xem ở mục <a href="#thach-dau">Thách đấu</a>.</p>` : ""}</div>`;
   return `<div class="card no-print" style="margin-top:14px;border-color:var(--pri);background:var(--pri-l)" id="chres"><div class="row" style="justify-content:space-between;align-items:center">
     <div style="flex:1 1 280px"><h3 style="margin:0 0 4px">Thách đấu ${esc(c.code)}</h3>
     <p class="note" style="margin:0">Gửi mã kết quả cho bạn để so điểm. Bạn dán mã này vào “Bảng so tài” của thách đấu.</p>
     <div style="font-size:22px;font-weight:800;letter-spacing:1px;color:var(--pri-d);margin-top:6px;word-break:break-all">${esc(rc)}</div></div>
     <div class="row"><button class="btn" type="button" id="cprc">Sao chép mã kết quả</button><button class="btn pri" type="button" id="shrc">Gửi kết quả</button>
-    <a class="btn" href="#thach-dau/${c.code}">Bảng so tài</a></div></div></div>`;
+    <a class="btn" href="#thach-dau/${c.code}">${RANK ? "Bảng xếp hạng cả lớp" : "Bảng so tài"}</a></div></div>${RANK ? `<p class="note" style="margin:8px 0 0">Điểm rank của trận này được cộng sau khi kết quả gửi lên máy chủ; xem ở mục <a href="#thach-dau">Thách đấu</a>.</p>` : ""}</div>`;
 }
 function chResultWire(a) {
-  const c = chParse(chOf(a)); if (!c || !$("#chres")) return;
+  $$(".selfrev").forEach(b => b.onclick = () => { // sang chế độ tự học: học bù đúng phần hổng của bài thách đấu, rồi làm bài kiểm tra lại (không tính vào thách đấu)
+    S.set("flow", { grade: a.grade || CUR, sessionId: a.sessionId, ms: a.ms, mode: a.mode, preId: a.id, postId: null, read: {} }); location.hash = "#hoc-bu"; });
+  const c = chParse(a.challenge); if (!c || !$("#chres")) return;
   const rc = chResCode(a);
-  if (a.chPost) { $("#cprc").onclick = () => copyText(rc); $("#shrc").onclick = () => shareText(`Bài kiểm tra lại của thách đấu ${c.code}: mình được ${num(a.score, 1)} điểm trong ${chTime(a.durationSec)}. Mã kết quả: ${rc}`, "Kết quả thách đấu"); return; }
   if (a.chOwner) { $("#cpcode").onclick = () => copyText(c.code); $("#cplink").onclick = () => copyText(chLink(c.code));
     $("#shrc").onclick = () => shareText(`Mình vừa làm đề ${chDesc(c)} trên Mầm Khoa Học được ${num(a.score, 1)} điểm trong ${chTime(a.durationSec)}. Mã kết quả của mình: ${rc}. Bạn dám thử không? Mã thách đấu: ${c.code}. Làm đúng đề này tại: ${chLink(c.code)}`, "Thách đấu Mầm Khoa Học"); return; }
   const msg = `Mình được ${num(a.score, 1)} điểm trong ${chTime(a.durationSec)} ở thách đấu ${c.code} (${chDesc(c)}) trên Mầm Khoa Học. Mã kết quả: ${rc}. Bạn làm thử đề này: ${chLink(c.code)}`;
   $("#cprc").onclick = () => copyText(rc); $("#shrc").onclick = () => shareText(msg, "Kết quả thách đấu");
+}
+
+/* ================= XẾP HẠNG CHUNG & LEO RANK =================
+   Máy chủ xếp hạng là một Apps Script riêng (apps-script/XepHang.gs), đường link đặt ở MKH_CONFIG.RANK_URL.
+   Web gửi kết quả mỗi trận thách đấu lên đó; học sinh chỉ tải về đúng bảng của mã thách đấu, hạng của mình và top 10 khối. */
+const RANK = (CFG.RANK_URL || "").trim();
+const pidOf = () => { let p = S.get("pid", ""); if (!p) { p = uid(); S.set("pid", p); } return p; };
+function rankSend(o) { if (!RANK) return; const q = S.get("rq", []); q.push(o); S.set("rq", q); rankFlush(); }
+let rflushing = false;
+async function rankFlush() {
+  if (!RANK || rflushing) return; rflushing = true;
+  try { let q = S.get("rq", []);
+    while (q.length) { await fetch(RANK, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(q[0]) }); q = S.get("rq", []); q.shift(); S.set("rq", q); }
+  } catch (e) { /* mất mạng: gửi lại sau */ }
+  rflushing = false;
+}
+window.addEventListener("online", rankFlush);
+async function rankGet(params) {
+  const r = await fetch(RANK + (RANK.includes("?") ? "&" : "?") + new URLSearchParams(params).toString(), { method: "GET", redirect: "follow" });
+  if (!r.ok) throw new Error("HTTP " + r.status); const j = await r.json(); if (j && j.error) throw new Error(j.error); return j;
+}
+function chReport(a) { // gọi khi nộp bài
+  const who = { grade: a.grade || CUR, school: a.school || "", cls: a.cls, name: a.name, pid: pidOf() };
+  if (a.challenge) rankSend(Object.assign({ kind: "match", id: a.id, code: a.challenge, ms: a.ms, mode: a.mode, score: Math.round(a.score * 100) / 100, sec: a.durationSec,
+    status: a.status, weakTags: a.weakTags.join(" "), pts: (a.pts || []).map(x => Math.round(x * 100) / 100) }, who));
+  else if (a.type === "post" && VALID.includes(a.status)) {
+    const pre = S.get("hist", []).find(x => x.type === "pre" && x.sessionId === a.sessionId);
+    if (!pre || pre.status === "Đình chỉ") return;
+    // tự học đủ 4 bước: máy chủ cộng +10 nếu bài kiểm tra lại từ 5 điểm và tăng ít nhất 1 điểm (tối đa +30 mỗi ngày)
+    rankSend(Object.assign({ kind: "self", id: a.id, sessionId: a.sessionId, pre: Math.round(pre.score * 100) / 100, post: Math.round(a.score * 100) / 100, code: pre.challenge || "" }, who));
+    if (pre.challenge) rankSend(Object.assign({ kind: "review", id: a.id + "r", code: pre.challenge }, who)); // tự ôn xong phần hổng của trận thách đấu → +5 cho trận đó
+  }
+}
+/* ---------- Hạng & huy hiệu ---------- */
+const RK = [ // khóa, tên, điểm tối thiểu, màu đậm, màu nhạt (tệp huy hiệu: huy-hieu/<thứ tự>-<khóa>.svg)
+  ["dong", "Đồng", 0, "#B45309", "#FDE7C7"], ["bac", "Bạc", 100, "#64748B", "#E2E8F0"], ["vang", "Vàng", 250, "#CA8A04", "#FEF08A"],
+  ["bach-kim", "Bạch kim", 450, "#0F766E", "#CCFBF1"], ["kim-cuong", "Kim cương", 700, "#2563EB", "#DBEAFE"], ["tinh-anh", "Tinh anh", 1000, "#7C3AED", "#EDE9FE"],
+  ["cao-thu", "Cao thủ", 1400, "#DC2626", "#FEE2E2"], ["thach-dau", "Thách đấu", null, "#EA580C", "#FFEDD5"], ["dai-cao-thu", "Đại Cao Thủ", null, "#854D0E", "#FDE047"]];
+const rkOf = k => RK.find(r => r[0] === k) || RK[0];
+function rkPlaceholder(k) { // hình tạm khi chưa có tệp huy hiệu
+  const r = rkOf(k), i = RK.indexOf(r), stars = "★".repeat(Math.max(0, i - 6));
+  const ab = r[1].split(" ").map(w => w[0]).join("").toUpperCase();
+  return "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 110"><path d="M50 4 92 20v34c0 26-18 44-42 52C26 98 8 80 8 54V20z" fill="${r[4]}" stroke="${r[3]}" stroke-width="7"/>` +
+    `<text x="50" y="${stars ? 62 : 68}" font-family="Arial,sans-serif" font-size="${ab.length > 2 ? 24 : 32}" font-weight="800" fill="${r[3]}" text-anchor="middle">${ab}</text>` +
+    (stars ? `<text x="50" y="88" font-size="16" fill="${r[3]}" text-anchor="middle">${stars}</text>` : "") + `</svg>`);
+}
+const badge = (k, size) => { const r = rkOf(k); return `<img class="rkb" data-k="${esc(r[0])}" src="huy-hieu/${RK.indexOf(r) + 1}-${r[0]}.svg" width="${size}" height="${size}" alt="Hạng ${esc(r[1])}" style="vertical-align:middle;object-fit:contain">`; };
+document.addEventListener("error", e => { const t = e.target; if (t && t.classList && t.classList.contains("rkb") && !t.dataset.fb) { t.dataset.fb = "1"; t.src = rkPlaceholder(t.dataset.k); } }, true);
+const RANK_RULES = `<details class="rules" style="margin-top:10px"><summary>Cách tính điểm rank</summary><ul style="margin:6px 0 0;padding-left:20px">
+  <li><b>Trận 2 bạn</b> (cùng một mã): thắng <b>+30</b>, thua <b>+10</b> (nếu đạt từ 5 điểm), bằng điểm và bằng thời gian thì mỗi bạn <b>+20</b>.</li>
+  <li><b>Làm một mình hoặc trận từ 3 bạn</b>: điểm bài (từ 9: +30, từ 8: +22, từ 6,5: +15, từ 5: +8, dưới 5: 0) + thứ hạng (trận từ 5 bạn: nhất +15, nhì và ba +10, còn lại thuộc nửa trên +5) + tiến bộ (hơn trung bình 3 trận gần nhất cùng môn từ 1 điểm: +10) + tự ôn xong phần hổng hoặc không có phần hổng (+5).</li>
+  <li><b>Tự học đủ 4 bước</b> (không cần thách đấu): bài kiểm tra lại đạt từ 5 điểm và cao hơn bài đầu ít nhất 1 điểm: <b>+10</b>, mỗi ngày tối đa <b>+30</b>.</li>
+  <li>Mỗi mã chỉ tính <b>lần làm đầu tiên</b>; mỗi ngày tính tối đa <b>2 trận</b> thách đấu.</li>
+  <li>Từ <b>Cao thủ</b> trở lên, mỗi trận thua (thua trận 2 bạn, hoặc nằm nửa dưới bảng trận từ 3 bạn) bị <b>trừ 10</b>, nhưng không xuống dưới 1.400. Dưới Cao thủ không bị trừ.</li>
+  <li>Hạng: Đồng 0 · Bạc 100 · Vàng 250 · Bạch kim 450 · Kim cương 700 · Tinh anh 1.000 · Cao thủ 1.400. Trong các bạn Cao thủ của khối (cùng trường): hạng 1 là <b>Đại Cao Thủ</b>, hạng 2 đến 4 là <b>Thách đấu</b>.</li>
+  <li>Điểm rank <b>cộng dồn mãi</b>, không chia mùa. Lên lớp mới vẫn giữ rank (chỉ cần sửa lớp ở trang chủ).</li></ul></details>`;
+function rankCardHTML() {
+  if (!RANK) return "";
+  const u = user();
+  return `<div class="card" style="margin-bottom:14px;border-color:var(--pri)" id="rkc"><h3 style="margin-top:0">Hạng của em · Khối ${CUR}</h3>
+    <div id="rkme">${userOK(u) ? `<p class="note">Đang tải hạng…</p>` : `<p class="note" style="margin:0">Em nhập thông tin (họ tên, lớp, trường) ở <a href="#bat-dau">trang chủ</a> để có hạng.</p>`}</div>
+    <div id="rkxf"></div><div id="rktop"></div>${RANK_RULES}</div>`;
+}
+async function rankCardLoad() {
+  const u = user(); if (!RANK || !userOK(u) || !$("#rkme")) return;
+  try {
+    const r = await rankGet({ action: "rank", grade: CUR, school: u.school, cls: u.cls, name: u.name, pid: pidOf() });
+    if (!$("#rkme")) return;
+    rankXferUI(!!r.moved);
+    if (r.moved) { $("#rkme").innerHTML = `<div class="row" style="align-items:center;gap:16px">${badge("dong", 64)}<div style="flex:1 1 220px"><b>Rank của em đã chuyển sang máy khác</b> (lúc ${dt(r.moved)}).<br><span class="note">Máy này bắt đầu một hồ sơ mới từ hạng Đồng nếu em làm thách đấu ở đây.</span></div></div>`; r.me = null; }
+    else {
+    const me = r.me || { pts: 0, tier: "dong", tierName: "Đồng", place: null, n: 0 };
+    const i = RK.findIndex(x => x[0] === me.tier), base = RK.filter(x => x[2] != null), nx = base.find(x => x[2] > me.pts);
+    const lo = (base.filter(x => x[2] <= me.pts).pop() || base[0])[2];
+    $("#rkme").innerHTML = `<div class="row" style="align-items:center;gap:16px">${badge(me.tier, 84)}<div style="flex:1 1 220px">
+      <div style="font-size:24px;font-weight:800;color:${rkOf(me.tier)[3]}">${esc(me.tierName || rkOf(me.tier)[1])}</div>
+      <div><b>${me.pts.toLocaleString("vi-VN")}</b> điểm rank${me.place ? ` · hạng ${me.place}/${r.total} của khối` : me.grade && me.grade !== CUR ? ` · em sẽ vào bảng Khối ${CUR} sau trận đầu tiên ở khối này` : ""} · ${me.n || 0} trận được tính</div>
+      ${nx && i < 7 ? `<div class="tr" style="height:10px;background:var(--line);border-radius:99px;margin-top:6px;overflow:hidden"><i style="display:block;height:100%;width:${Math.round((me.pts - lo) / (nx[2] - lo) * 100)}%;background:${rkOf(me.tier)[3]}"></i></div>
+      <div class="note">Còn ${(nx[2] - me.pts).toLocaleString("vi-VN")} điểm nữa lên <b>${nx[1]}</b></div>` : i >= 6 ? `<div class="note">Em đã ở nhóm Cao thủ. Giữ top 1 khối để thành Đại Cao Thủ!</div>` : ""}</div></div>`; }
+    $("#rktop").innerHTML = r.top && r.top.length ? `<h4 style="margin:14px 0 6px">Top 10 Khối ${CUR} · ${esc(u.school)}</h4><div class="scroll"><table><thead><tr><th class="num">#</th><th>Học sinh</th><th>Hạng</th><th class="num">Điểm</th></tr></thead><tbody>
+      ${r.top.map(t => `<tr${r.me && t.place === r.me.place ? ' style="background:var(--pri-l)"' : ""}><td class="num">${t.place}</td><td>${esc(t.name)} <span class="note">${esc(t.cls)}</span></td><td>${badge(t.tier, 32)} ${esc(t.tierName)}</td><td class="num"><b>${t.pts.toLocaleString("vi-VN")}</b></td></tr>`).join("")}</tbody></table></div>` : "";
+  } catch (e) { if ($("#rkme")) $("#rkme").innerHTML = `<p class="note" style="margin:0">Chưa tải được hạng (${esc(e.message)}). Em kiểm tra mạng rồi mở lại trang.</p>`; }
+}
+/* ---------- Bảng xếp hạng chung của một trận + thống kê phần hổng chung ---------- */
+async function srvBoardLoad(c) {
+  const el = $("#srvb"), st = $("#chst"); if (!el) return;
+  el.innerHTML = `<p class="note">Đang tải bảng xếp hạng…</p>`;
+  try {
+    const r = await rankGet({ action: "board", code: c.code }); if (!$("#srvb")) return;
+    const u = user(), meKey = u ? noMark(u.name) + "|" + normClass(u.cls) : "";
+    el.innerHTML = r.n ? `<div class="scroll"><table><thead><tr><th class="num">Hạng</th><th>Người làm</th><th>Lớp</th><th class="num">Điểm</th><th class="num">Thời gian</th></tr></thead><tbody>
+      ${r.rows.map(x => `<tr${noMark(x.name) + "|" + normClass(x.cls) === meKey ? ' style="background:var(--pri-l)"' : ""}><td class="num">${x.place}</td><td>${esc(x.name)}${x.status === "Đình chỉ" ? ' <span class="pill p-bad">đình chỉ</span>' : ""}</td><td>${esc(x.cls)}</td><td class="num"><b>${num(x.score, 1)}</b></td><td class="num">${chTime(x.sec)}</td></tr>`).join("")}</tbody></table></div>
+      <p class="note" style="margin-bottom:0">${r.n} bạn đã nộp · mỗi bạn tính lần làm đầu tiên · bảng tự cập nhật khi em bấm Tải lại.</p>`
+      : `<p class="note" style="margin:0">Chưa bạn nào nộp bài. Bấm Tải lại sau khi các bạn nộp.</p>`;
+    if (!st || !r.stats || !r.stats.n) { if (st) st.hidden = true; return; }
+    const S2 = r.stats, tags = Object.keys(S2.tags).sort((a, b) => S2.tags[b] - S2.tags[a]).slice(0, 5);
+    let hard = [];
+    if (c.ver === chVer(c.g) && S2.q && S2.q.length) { const b = chBuild(c); hard = S2.q.map((v, i) => ({ i, v, q: byId[b.qids[i]] })).filter(x => x.q).sort((a, b) => a.v - b.v).slice(0, 5); }
+    st.hidden = false;
+    st.innerHTML = `<h3 style="margin-top:0">Thống kê chung của lớp sau trận</h3>
+      <div class="grid g3"><div class="kpi"><div class="v">${S2.n}</div><div class="l">Bạn đã nộp</div></div><div class="kpi"><div class="v">${num(S2.avg, 1)}</div><div class="l">Điểm trung bình</div></div><div class="kpi"><div class="v">${pct(S2.pass)}</div><div class="l">Đạt từ 5 điểm</div></div></div>
+      ${tags.length ? `<h4 style="margin:14px 0 6px">Mạch kiến thức cả lớp còn hổng nhiều nhất</h4><div class="bars">${tags.map(t => `<div class="bar"><span>${esc(tagById[t] ? tagById[t].name : t)}</span><span class="tr"><i style="width:${Math.round(S2.tags[t] / S2.n * 100)}%;background:var(--gap)"></i></span><span class="n">${pct(S2.tags[t] / S2.n)}</span></div>`).join("")}</div>` : `<p>Cả lớp không có mạch kiến thức nào bị hổng. Tuyệt vời!</p>`}
+      ${hard.length ? `<h4 style="margin:14px 0 6px">Những câu nhiều bạn sai nhất</h4><ol style="padding-left:20px;margin:0">${hard.map(h => `<li style="margin-bottom:6px"><b>Câu ${h.i + 1}</b> · ${pct(h.v)} làm đúng · <span class="note">${esc(SJ[h.q.subject] || "")} · Bài ${h.q.lesson}</span><br>${esc(String(h.q.question).slice(0, 160))}${String(h.q.question).length > 160 ? "…" : ""}</li>`).join("")}</ol>` : ""}
+      <p class="note" style="margin-bottom:0">Số liệu ẩn danh, tính trên lần làm đầu tiên của mỗi bạn. Thầy cô dùng phần này để chữa bài trọng tâm cuối tiết.</p>`;
+    typeset(st);
+  } catch (e) { if ($("#srvb")) $("#srvb").innerHTML = `<p class="note" style="margin:0">Chưa tải được bảng xếp hạng chung (${esc(e.message)}). Em vẫn có thể so bằng mã kết quả bên dưới.</p>`; }
+}
+
+/* ---------- Mã đổi thiết bị: rank gắn với máy đang dùng; đổi máy phải lấy mã ở máy cũ rồi nhập ở máy mới ---------- */
+function rankXferUI(moved) {
+  const el = $("#rkxf"); if (!el) return;
+  el.innerHTML = `<details style="margin-top:12px"><summary><b>Đổi điện thoại / máy tính</b></summary>
+    <p class="note" style="margin:6px 0">Rank gắn với máy em đang dùng. Muốn mang rank sang máy mới: ở <b>máy cũ</b> bấm “Lấy mã đổi thiết bị”, rồi ở <b>máy mới</b> nhập đúng họ tên, trường như máy cũ (lớp có thể là lớp mới) và nhập mã. Không có mã thì máy mới phải leo lại từ đầu.</p>
+    <div class="row" style="align-items:flex-end">${moved ? "" : `<button class="btn" type="button" id="xfnew">Lấy mã đổi thiết bị</button>`}
+    <form id="xfuse" class="row" style="align-items:flex-end;flex:1 1 300px" autocomplete="off"><div style="flex:1 1 140px"><label class="f" for="xfc">Mã từ máy cũ</label>
+    <input class="in" id="xfc" maxlength="10" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="6 kí tự"></div><button class="btn pri" type="submit">Nhận rank về máy này</button></form></div></details>`;
+  const u = user(), who = () => ({ grade: CUR, school: u.school, cls: u.cls, name: u.name, pid: pidOf() });
+  if ($("#xfnew")) $("#xfnew").onclick = async () => {
+    try { const r = await rankGet(Object.assign({ action: "xfernew" }, who()));
+      $("#layer").innerHTML = `<div class="overlay" role="dialog" aria-modal="true" aria-labelledby="xft"><div class="dlg"><h2 id="xft">Mã đổi thiết bị</h2>
+        <div style="font-size:40px;font-weight:800;letter-spacing:6px;color:var(--pri-d);margin:8px 0">${esc(r.code)}</div>
+        <p>Ở máy mới, em vào mục <b>Thách đấu → Đổi điện thoại / máy tính</b>, nhập đúng họ tên <b>${esc(u.name)}</b> và trường <b>${esc(u.school)}</b> (lớp có thể là lớp mới) rồi nhập mã này.</p>
+        <p class="note">Mã dùng <b>một lần</b>, hết hạn lúc ${dt(r.expires)}. Lấy mã mới thì mã cũ hết hiệu lực. Sau khi máy mới nhận, máy này không còn giữ rank.</p>
+        <div class="row" style="justify-content:center"><button class="btn" id="xfcp" type="button">Sao chép mã</button><button class="btn pri" id="xfok" type="button">Xong</button></div></div></div>`;
+      $("#xfcp").onclick = () => copyText(r.code); $("#xfok").onclick = () => { $("#layer").innerHTML = ""; };
+    } catch (e) { toast(e.message); }
+  };
+  $("#xfuse").onsubmit = async e => { e.preventDefault(); const code = $("#xfc").value.trim(); if (!code) { $("#xfc").focus(); return; }
+    try { await rankGet(Object.assign({ action: "xferuse", code }, who())); toast("Đã nhận rank về máy này!"); rankCardLoad(); }
+    catch (err) { toast(err.message); } };
 }
 
 /* ================= HỌC BÙ ================= */
@@ -1417,7 +1549,6 @@ function viewRemedial() {
   });
 }
 function postPlan(a) { // đổi sang câu song sinh, giữ dạng câu, đảo thứ tự trong từng phân môn
-  if (a.challenge && RNG === Math.random) return Object.assign({ chPost: a.challenge }, withSeed(a.challenge + "|kiem-tra-lai", () => postPlan(a)));
   const its = itemsOf(a), pairs = a.qids.map((id, i) => ({ id: byId[id].twin, it: twinItem(its[i], id) }));
   const out = SUBJ_ORDER.flatMap(sj => shuffle(pairs.filter(p => byId[p.id].subject === sj)));
   return { qids: out.map(p => p.id), items: out.map(p => p.it) };
@@ -1454,7 +1585,7 @@ function viewHistory() {
   const h = S.get("hist", []).slice().reverse(), q = S.get("queue", []);
   page(`<h1>Kết quả của em</h1><p class="sub">Các bài em đã làm trên máy này${API ? (q.length ? ` · <b>${q.length} kết quả đang chờ gửi</b> (sẽ tự gửi khi có mạng)${S.get("lastErr", "") ? ` · Lỗi gần nhất: ${esc(S.get("lastErr", ""))}` : ""}` : " · đã gửi đủ cho thầy cô") : ""}.</p>
     ${h.length ? `<div class="scroll"><table><thead><tr><th>Thời gian</th><th>Khối</th><th>Mốc</th><th>Hình thức</th><th>Loại</th><th class="num">Mã đề</th><th class="num">Điểm</th><th>Trạng thái</th><th></th></tr></thead><tbody>
-    ${h.map(a => `<tr><td>${dt(a.ts)}</td><td>${a.grade || 9}</td><td>${esc(msShort(a.ms))}</td><td>${esc(modeLabel(a.mode))}</td><td>${a.challenge ? "Thách đấu" : a.chPost ? "Thách đấu – làm lại" : a.type === "pre" ? "Lần đầu" : "Làm lại"}</td><td class="num">#0${a.set}</td><td class="num"><b>${num(a.score)}</b></td>
+    ${h.map(a => `<tr><td>${dt(a.ts)}</td><td>${a.grade || 9}</td><td>${esc(msShort(a.ms))}</td><td>${esc(modeLabel(a.mode))}</td><td>${a.challenge ? "Thách đấu" : a.type === "pre" ? "Lần đầu" : "Làm lại"}</td><td class="num">#0${a.set}</td><td class="num"><b>${num(a.score)}</b></td>
       <td><span class="pill ${a.status === "Đình chỉ" ? "p-bad" : a.status === "Hết giờ" ? "p-gap" : "p-ok"}">${esc(a.status)}</span></td>
       <td><a href="#ket-qua/${a.id}">Xem</a>${a.type === "post" && VALID.includes(a.status) ? ` · <a href="#so-sanh/${a.sessionId}">So sánh</a>` : ""}</td></tr>`).join("")}</tbody></table></div>`
     : `<div class="card"><p>Em chưa làm bài nào.</p><a class="btn pri" href="#bat-dau">Làm bài đầu tiên</a></div>`}`, "Kết quả của em");
@@ -1716,7 +1847,7 @@ window.addEventListener("hashchange", route);
     useGrade(g);
     if (ex && Date.now() >= ex.deadline) { watching = true; finish("Hết giờ"); return; }
     if (ex && location.hash === "#lam-bai") location.hash = "#trang-chu";
-    route(); flush();
+    route(); flush(); rankFlush();
   }).catch(() => route());
 })();
 window.MKH = { pickQuestions: (...a) => pickQuestions(...a), planItems, fmt, matchSides, scoreItem, tagById: () => tagById, CARDS: () => CARDS, aggregate, byId, useGrade, loadGrade, get CUR() { return CUR; } }; // dùng cho kiểm thử, xuất dữ liệu mẫu
